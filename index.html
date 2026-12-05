@@ -430,6 +430,8 @@ function weekIdx(gd){ return Math.floor((gd - wall(...CFG.rotationStart))/(7*864
 /* ---------- state ---------- */
 let rows=[], pending=null, lastOk=null, lastErr=null;
 let me=null; try{ me=localStorage.getItem("pb_me"); }catch(e){}
+let practiced=false; try{ practiced=!!localStorage.getItem("pb_practiced"); }catch(e){}
+let practiceVote=null, practiceSession=false; // sample vote: stays on this phone, never sent
 
 /* ---------- read (public Sheet, JSONP) ---------- */
 let cbN=0;
@@ -477,6 +479,12 @@ async function submit(yes, booked){
   try{ await fetch(CFG.formAction,{method:"POST",mode:"no-cors",body}); }
   catch(e){ lastErr="Vote didn't send — tap again."; pending=null; }
   setTimeout(load,1500); setTimeout(load,5000); setTimeout(load,12000);
+  render();
+}
+
+function practice(yes){
+  practiceVote=yes; practiceSession=true;
+  if(!practiced){ practiced=true; try{ localStorage.setItem("pb_practiced","1"); }catch(e){} }
   render();
 }
 
@@ -546,6 +554,7 @@ function render(){
   else banner=`<div class="banner warn">🙋 Need ${4-live.ins.length} more for a court</div>`;
   if(!pollOpen) banner=(pollBefore?`<div class="banner warn">⏰ Poll opens at 3 PM CT on ${DOWL[gd.getUTCDay()]} — you'll be able to vote then.</div>`:`<div class="banner ok">🔒 Poll closed at 7 PM CT — see the final plan below.</div>`)+banner;
   else banner=`<div class="banner ok">🟢 Poll open now · closes 7 PM CT</div>`+banner;
+  if(!pollOpen&&me&&(!practiced||practiceSession)) banner=(practiceVote===null?`<div class="banner warn">👋 Hi ${esc(me)}! Try it now — tap <b>Yes</b> or <b>No</b> next to your name. It's a practice vote, only on your phone, not counted.</div>`:`<div class="banner ok">✅ Practice vote works! The real poll opens <b>weekdays 3–7 PM CT</b> — come back then and tap the same buttons.</div>`)+banner;
   if(lastErr) banner+=`<div class="banner bad">${esc(lastErr)}</div>`;
   $("status").innerHTML=banner;
 
@@ -556,12 +565,15 @@ function render(){
     if(s&&s.yes){ const w=live.wait.indexOf(n); tag=w>=0?`<span class="tag t-wait">Waitlist #${w+1}</span>`:`<span class="tag t-in">✓ In #${live.playing.indexOf(n)+1}</span>`; if(s.booked) tag+=' <span class="tag t-bk">📅 Booked</span>'; }
     else if(s) tag='<span class="tag t-out">✗ Out</span>';
     if(s&&s.pend) tag+=' <span class="small muted">sending…</span>';
+    if(n===me&&!pollOpen&&practiceVote!==null) tag=`<span class="tag t-bk">🧪 Practice: ${practiceVote?"In":"Out"}</span>`;
     const row=document.createElement("div"); row.className="row"+(n===me?" me":"");
     row.innerHTML=`${avatar(n)}<div class="name">${esc(n)}${n===me?' <span class="small muted">(you)</span>':""}<div>${tag}</div></div>`;
     if(n===me){
       const bx=document.createElement("div"); bx.className="btns";
-      const y=document.createElement("button"); y.className="b-yes"; y.textContent="Yes"; y.disabled=!pollOpen||!!(s&&s.yes); y.onclick=()=>submit(true,s&&s.booked);
-      const o=document.createElement("button"); o.className="b-no"; o.textContent="No"; o.disabled=!pollOpen||!!(s&&!s.yes); o.onclick=()=>submit(false,false);
+      const y=document.createElement("button"); y.className="b-yes"; y.textContent="Yes"; const canPractice=!pollOpen&&(!practiced||practiceSession);
+      const pv=canPractice?practiceVote:null;
+      y.disabled=canPractice?pv===true:(!pollOpen||!!(s&&s.yes)); y.onclick=()=>canPractice?practice(true):submit(true,s&&s.booked);
+      const o=document.createElement("button"); o.className="b-no"; o.textContent="No"; o.disabled=canPractice?pv===false:(!pollOpen||!!(s&&!s.yes)); o.onclick=()=>canPractice?practice(false):submit(false,false);
       bx.append(y,o); row.appendChild(bx);
     }
     L.appendChild(row);
