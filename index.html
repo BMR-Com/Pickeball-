@@ -75,6 +75,21 @@
   textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit}
   .vid{display:flex;gap:10px;align-items:center;padding:10px;border-radius:12px;background:#f6f8f3;margin-top:8px;text-decoration:none;color:var(--ink)}
   .vid .pl{width:44px;height:32px;border-radius:8px;background:#e33;display:grid;place-items:center;color:#fff;flex:none}
+  .anim{width:100%;height:auto;display:block;border-radius:12px;margin-top:8px}
+  .pb{margin-top:6px}
+  .choices.hs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+  .choices.hs::-webkit-scrollbar{display:none}
+  .choices.hs button{flex:none;font-size:13px;padding:8px 10px}
+  .pb-h{font-size:16px}
+  .tl{margin:6px 0 0;padding-left:18px} .tl li{margin:3px 0}
+  .figs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+  .figc{background:#f6f8f3;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:4px}
+  .figc .chip{align-self:flex-start}
+  .fig{width:100%;height:auto;background:#fff;border-radius:10px}
+  .ringwrap{position:absolute;right:6px;top:6px;width:40px}
+  .ring{width:40px;height:40px}
+  .drillgrid .pb{border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
+  .drillgrid .pb:first-child{border-top:0;margin-top:0}
   footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}
   section{scroll-margin-top:58px}
 </style>
@@ -88,7 +103,7 @@
 <main>
   <nav><div class="tabs" id="tabs">
     <a href="#vote" class="on">🗳️ Vote</a><a href="#plan">📋 Plan</a><a href="#rules">📏 Rules</a>
-    <a href="#better">🎯 Play better</a><a href="#fun">🎉 Fun formats</a><a href="#prep">🧘 Prep</a>
+    <a href="#playbook-s">🎬 Doubles playbook</a><a href="#better">🎯 Tips</a><a href="#fun">🎉 Fun formats</a><a href="#prep">🧘 Warm-up</a><a href="#post">🛁 Post-game</a>
     <a href="#hangout">☕ After game</a><a href="#ideas">💡 Ideas</a>
   </div></nav>
 
@@ -178,6 +193,15 @@
     </div>
   </section>
 
+  <!-- DOUBLES PLAYBOOK -->
+  <section id="playbook-s">
+    <div class="card">
+      <h2>🎬 Doubles playbook</h2>
+      <div class="small muted">Animated plays — <b style="color:#0f5132">green</b> = your team, <b style="color:#2456a6">blue</b> = opponents, the ball's shadow shows how high it is. Swipe through all 9.</div>
+      <div id="playbook"></div>
+    </div>
+  </section>
+
   <!-- PLAY BETTER -->
   <section id="better">
     <div class="card">
@@ -216,24 +240,26 @@
   <!-- PREP -->
   <section id="prep">
     <div class="card">
-      <h2>🧘 Pre-game (7:50 PM)</h2>
-      <ul>
-        <li>🏃 Arrive 10 min early — warm courts = more games.</li>
-        <li>🦵 3-min dynamic warm-up: leg swings, walking lunges, arm circles, side shuffles.</li>
-        <li>🏓 2 min of dinks with your partner before the first point.</li>
-        <li>💧 Bring water. Court shoes (non-marking), not running shoes — they help on side-to-side moves.</li>
-        <li>🎒 Checklist: paddle · balls · water · towel · good vibes.</li>
-      </ul>
+      <h2>🧘 Pre-game warm-up · 7:50 PM</h2>
+      <div class="small muted">5 minutes, moving not holding. Follow the figures.</div>
+      <div id="warmup"></div>
+      <h3>🎒 Bring</h3>
+      <div><span class="chip">🏓 Paddle</span><span class="chip">🟡 Balls</span><span class="chip">💧 Water</span><span class="chip">🧻 Towel</span><span class="chip">👟 Court shoes</span><span class="chip">😄 Good vibes</span></div>
+      <div class="small muted" style="margin-top:6px">Court shoes (non-marking) grip better on side-to-side moves than running shoes. Finish with 2 min of easy dinks with your partner.</div>
     </div>
+  </section>
+
+  <section id="post">
     <div class="card">
-      <h2>🛁 Post-game (9:00 PM)</h2>
-      <ul>
-        <li>🚶 2-min easy walk to cool down.</li>
-        <li>🧘 Stretch 30 sec each: calves, hamstrings, quads, hip flexors, shoulders, wrist/forearm.</li>
-        <li>💧 Rehydrate before the coffee 😄</li>
-        <li>📝 Note one thing that worked and one to fix next time.</li>
-      </ul>
-      <div class="small muted">General fitness ideas, not medical advice — skip anything that hurts.</div>
+      <h2>🛁 Post-game stretches · 9:00 PM</h2>
+      <div class="small muted">2-min easy walk first, then hold each stretch ~30 s. Breathe, no bouncing.</div>
+      <div id="stretches"></div>
+      <div class="small muted" style="margin-top:8px">General fitness ideas, not medical advice — skip anything that hurts.</div>
+    </div>
+    <div class="card drillgrid">
+      <h2>🎯 Drills to stay on after</h2>
+      <div class="small muted">Got the court a few extra minutes, or early before the game? Pick one.</div>
+      <div id="drills"></div>
     </div>
   </section>
 
@@ -556,5 +582,6 @@ setInterval(()=>{ if(!document.hidden) load(); },CFG.refreshMs);
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) load(); });
 setInterval(render,30000);
 </script>
+<script src="playbook.js?v=2"></script>
 </body>
 </html>
