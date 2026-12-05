@@ -1,7 +1,7 @@
 """Live end-to-end check: phone A votes, phone B (separate browser) must see it."""
 import sys, time
 from playwright.sync_api import sync_playwright
-URL = "https://bmr-com.github.io/pickeball-/?test=1"
+URL = "https://bmr-com.github.io/Pickeball-/?test=1"
 NAME = "Malli"
 def status(pg):
     pg.evaluate("load()"); pg.wait_for_timeout(2500)
