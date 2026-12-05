@@ -88,6 +88,8 @@
   <footer>🏸 For the Frisco badminton crew</footer>
 </main>
 <script>
+// The Google Sheet records timestamps in US Pacific time; shift to Central (+2 h, both zones change DST together)
+const SHEET_SHIFT=2*3600e3;
 const CFG={
   roster:["Malli","Ravi","Raghu","Raj","Raghav","AV","Gokul","Puneet","Parimal","Sachin","Md"],
   slots:[{k:"3:00",label:"3:00 PM",form:"3:00 PM",min:15*60},{k:"3:30",label:"3:30 PM",form:"3:30 PM",min:15*60+30},{k:"4:00",label:"4:00 PM",form:"4:00 PM",min:16*60}],
@@ -145,7 +147,7 @@ function parse(tb){
     const choice=decode(c[aC]&&c[aC].v,c[bC]&&c[bC].v); if(!choice) continue;      // not a badminton row
     const m=/Date\((\d+),(\d+),(\d+)(?:,(\d+),(\d+),(\d+))?/.exec(tv);if(!m)continue;
     const i=CFG.slotNames.findIndex(n=>n.toLowerCase()===String(nv).trim().toLowerCase()); const name=CFG.roster[i]; if(!name)continue;
-    out.push({t:wall(+m[1],+m[2]+1,+m[3],+(m[4]||0),+(m[5]||0),+(m[6]||0)),name,choice});}
+    out.push({t:new Date(wall(+m[1],+m[2]+1,+m[3],+(m[4]||0),+(m[5]||0),+(m[6]||0)).getTime()+SHEET_SHIFT),name,choice});}
   return out.sort((a,b)=>a.t-b.t);
 }
 /* write: Google Form (no login) */

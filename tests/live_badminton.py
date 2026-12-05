@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 html=urllib.request.urlopen("https://docs.google.com/forms/d/e/1FAIpQLSc1bKNpPpMOj_-BuegPi8roZtYkzeQ1mKqECW67-KBP95np5A/viewform").read().decode()
 for s in ["Yes — I am in","Maybe","Out — cannot play","Yes — I can book","Already booked a court"]:
     print("form option", repr(s), "present:", s in html or json.dumps(s)[1:-1] in html)
-URL="https://bmr-com.github.io/Pickeball-/bd-f66b8b076d/?test=1"
+URL="https://bmr-com.github.io/Pickeball-/bd-f66b8b076d/?test=1&nc="+str(time.time())
 with sync_playwright() as p:
     b=p.chromium.launch()
     def phone():

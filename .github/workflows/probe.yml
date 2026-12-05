@@ -1,7 +1,0 @@
-name: Form probe
-on: workflow_dispatch
-jobs:
-  p:
-    runs-on: ubuntu-latest
-    steps:
-      - run: curl -sL "https://docs.google.com/spreadsheets/d/1xfva8dh5D28OL8IP_Uu-yRty5ZulRHMjQ4Q8utnqL04/gviz/tq?tqx=out:csv&sheet=Form%20Responses%201" | tail -12
