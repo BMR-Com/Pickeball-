@@ -1,79 +1,7 @@
-/* Windsong Pickleball — animated doubles playbook, warm-ups, stretches and drills.
-   Everything is drawn as SVG + SMIL animation (no external images). */
+/* Windsong Pickleball — animated people: doubles playbook (TV-camera court view),
+   warm-ups, stretches and drills. Hand-built 2D skeletal animation on <canvas>. */
 (function(){
 "use strict";
-const NS = "http://www.w3.org/2000/svg";
-
-/* ================= COURT SCENES ================= */
-// Court (top-down): x 20..420, y 20..200, net x=220, kitchen 156..284.
-// Team A (green) on the left, Team B (blue) on the right.
-function court(){
-  return `
-  <rect x="4" y="4" width="432" height="212" rx="10" fill="#2e7d4f"/>
-  <rect x="20" y="20" width="400" height="180" fill="#3a9a63" stroke="#fff" stroke-width="2.5"/>
-  <rect x="156" y="20" width="128" height="180" fill="#e9b949" opacity=".55"/>
-  <line x1="156" y1="20" x2="156" y2="200" stroke="#fff" stroke-width="2.5"/>
-  <line x1="284" y1="20" x2="284" y2="200" stroke="#fff" stroke-width="2.5"/>
-  <line x1="20" y1="110" x2="156" y2="110" stroke="#fff" stroke-width="2.5"/>
-  <line x1="284" y1="110" x2="420" y2="110" stroke="#fff" stroke-width="2.5"/>
-  <line x1="220" y1="12" x2="220" y2="208" stroke="#fff" stroke-width="4"/>
-  <line x1="220" y1="12" x2="220" y2="208" stroke="#15231b" stroke-width="1" stroke-dasharray="2 3" opacity=".5"/>`;
-}
-function kt(kf){ return kf.map(k=>+k[0].toFixed(4)).join(";"); }
-function moveAnim(kf, dur, dx=0, dy=0){
-  return `<animateTransform attributeName="transform" type="translate" dur="${dur}s" repeatCount="indefinite"
-    keyTimes="${kt(kf)}" values="${kf.map(k=>`${k[1]+dx},${k[2]+dy}`).join(";")}"/>`;
-}
-function player(p, dur){
-  const col = p.team==="A" ? "#0f5132" : "#2456a6";
-  const ring = p.team==="A" ? "#7ed957" : "#8fb6ff";
-  return `<g>${moveAnim(p.kf,dur)}
-    <circle r="12" fill="${col}" stroke="${ring}" stroke-width="3"/>
-    <text y="4.5" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${p.label}</text></g>`;
-}
-function ball(kf, dur){
-  // kf: [t,x,y,h] — h = height 0..1 (draws a shadow on the court and lifts the ball)
-  const sh = `<g>${moveAnim(kf,dur)}<ellipse rx="5" ry="2.5" fill="#000" opacity=".25"/></g>`;
-  const b = `<g>${moveAnim(kf.map(k=>[k[0],k[1],k[2]-k[3]*26]),dur)}
-     <circle r="5" fill="#d4f25c" stroke="#8aa61f" stroke-width="1.2">
-      <animate attributeName="r" dur="${dur}s" repeatCount="indefinite" keyTimes="${kt(kf)}" values="${kf.map(k=>(5+k[3]*3).toFixed(1)).join(";")}"/>
-     </circle></g>`;
-  return sh + b;
-}
-function rope(a, b, dur){
-  const vals = (i)=> a.kf.map((k,j)=> (i===0? k[1] : i===1? k[2] : i===2? b.kf[j][1] : b.kf[j][2])).join(";");
-  return `<line stroke="#ffcf3f" stroke-width="2.5" stroke-dasharray="5 4" opacity=".9">
-    ${["x1","y1","x2","y2"].map((at,i)=>`<animate attributeName="${at}" dur="${dur}s" repeatCount="indefinite" keyTimes="${kt(a.kf)}" values="${vals(i)}"/>`).join("")}
-  </line>`;
-}
-function captions(caps, dur){
-  // caps: [t0,t1,text] — fades a caption pill in for that slice of the loop
-  const e=0.002;
-  return caps.map(([a,b,txt])=>{
-    let ks, vs;
-    if(a<=0&&b>=1){ ks=[0,1]; vs=[1,1]; }
-    else if(a<=0){ ks=[0,b,b+e,1]; vs=[1,1,0,0]; }
-    else if(b>=1){ ks=[0,a-e,a,1]; vs=[0,0,1,1]; }
-    else { ks=[0,a-e,a,b,b+e,1]; vs=[0,0,1,1,0,0]; }
-    return `<g opacity="${a<=0?1:0}"><animate attributeName="opacity" dur="${dur}s" repeatCount="indefinite" keyTimes="${ks.map(v=>+v.toFixed(4)).join(";")}" values="${vs.join(";")}"/>
-      <rect x="40" y="186" width="360" height="26" rx="13" fill="#15231b" opacity=".82"/>
-      <text x="220" y="203.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">${txt}</text></g>`;
-  }).join("");
-}
-function zone(x,y,w,h,label,col="#ffcf3f"){
-  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${col}" opacity=".28" stroke="${col}" stroke-dasharray="4 3"/>`+
-    (label?`<text x="${x+w/2}" y="${y+h/2+4}" text-anchor="middle" font-size="10" font-weight="800" fill="#15231b" opacity=".8">${label}</text>`:"");
-}
-function scene(s){
-  const ps = s.players.map(p=>player(p,s.dur)).join("");
-  const ropes = (s.ropes||[]).map(([i,j])=>rope(s.players[i],s.players[j],s.dur)).join("");
-  return `<svg viewBox="0 0 440 220" class="anim" role="img" aria-label="${s.title}">${court()}${s.extra||""}${ropes}${ps}${s.ball?ball(s.ball,s.dur):""}${captions(s.caps||[],s.dur)}</svg>`;
-}
-
-// Common positions
-const A_BASE_T=[40,65], A_BASE_B=[40,155], A_KIT_T=[145,65], A_KIT_B=[145,155];
-const B_BASE_T=[400,65], B_BASE_B=[400,155], B_KIT_T=[295,65], B_KIT_B=[295,155];
-
 const DOUBLES = [
  { id:"first3", title:"1 · The first three shots", dur:9,
    why:"Pickleball's two-bounce rule decides who gets to the net first. The receiving team gets there free — the serving team has to earn it.",
@@ -96,7 +24,7 @@ const DOUBLES = [
      {label:"B2",team:"B",kf:[[0,295,155],[0.35,292,130],[0.45,292,128],[1,295,155]]}],
    ropes:[[0,1]],
    ball:[[0,45,150,0.2],[0.18,200,125,1.1],[0.30,262,128,0],[0.40,290,130,0.2],[0.52,220,120,0.4],[0.62,170,120,0],[0.70,105,145,0.15],[0.85,200,140,0.35],[1,250,150,0]],
-   extra: zone(156,20,64,180,"")+zone(220,20,64,180,"LAND HERE"),
+   zones:[[220,20,64,180,"LAND HERE"]],
    caps:[[0,0.3,"Soft drop arcs into the kitchen"],[0.3,0.6,"Opponent must hit UP → step in"],[0.6,0.85,"Split-step when they hit"],[0.85,1,"Reset again & finish at the line"]] },
 
  { id:"rope", title:"3 · Move like you're tied by a rope", dur:6,
@@ -120,8 +48,7 @@ const DOUBLES = [
      {label:"B1",team:"B",kf:[[0,295,65],[1,295,65]]},
      {label:"B2",team:"B",kf:[[0,295,155],[1,295,155]]}],
    ball:[[0,290,110,0.4],[0.35,170,108,0.4],[0.45,155,104,0.35],[0.7,300,112,0.5],[1,290,110,0.4]],
-   extra: `<g opacity="0"><animate attributeName="opacity" dur="6s" repeatCount="indefinite" keyTimes="0;0.3;0.32;0.62;0.64;1" values="0;0;1;1;0;0"/>
-     <rect x="160" y="70" width="58" height="22" rx="11" fill="#ffcf3f"/><text x="189" y="85" text-anchor="middle" font-size="12" font-weight="900" fill="#15231b">MINE!</text></g>`,
+   callouts:[[0.3,0.62,1,"MINE!"]],
    caps:[[0,0.3,"Ball down the middle…"],[0.3,0.7,"Forehand-middle player calls & takes it"],[0.7,1,"Return to the middle of the opponents"]] },
 
  { id:"dink", title:"5 · Cross-court dinks", dur:7,
@@ -133,7 +60,7 @@ const DOUBLES = [
      {label:"B1",team:"B",kf:[[0,295,65],[1,295,65]]},
      {label:"B2",team:"B",kf:[[0,295,155],[1,295,155]]}],
    ball:[[0,150,150,0.15],[0.12,220,110,0.6],[0.22,272,72,0],[0.26,290,68,0.15],[0.38,220,110,0.6],[0.48,168,150,0],[0.52,150,152,0.15],[0.64,220,110,0.6],[0.74,272,72,0],[0.78,290,68,0.15],[0.9,220,110,0.6],[1,150,150,0.15]],
-   extra: `<line x1="150" y1="155" x2="290" y2="65" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 5" opacity=".7"/>`,
+   lines:[[150,155,290,65]],
    caps:[[0,0.5,"Diagonal = longer + lower net"],[0.5,1,"Land it in the kitchen, every time"]] },
 
  { id:"attack", title:"6 · Pop-up? Attack the feet", dur:6,
@@ -145,7 +72,7 @@ const DOUBLES = [
      {label:"B1",team:"B",kf:[[0,295,65],[1,295,65]]},
      {label:"B2",team:"B",kf:[[0,295,155],[0.55,298,160],[1,295,155]]}],
    ball:[[0,290,150,0.15],[0.25,215,152,1.4],[0.4,160,150,1.2],[0.55,285,160,0],[0.6,330,170,0.1],[1,330,170,0]],
-   extra: zone(282,145,34,28,"FEET","#ff6b6b"),
+   zones:[[282,145,34,28,"FEET","#ff6b6b"]],
    caps:[[0,0.38,"Ball pops up high…"],[0.38,0.6,"Hit DOWN at the feet"],[0.6,1,"Point! (Defenders: block soft)"]] },
 
  { id:"lob", title:"7 · Lobbed? Switch!", dur:7,
@@ -157,8 +84,7 @@ const DOUBLES = [
      {label:"B1",team:"B",kf:[[0,295,65],[1,295,65]]},
      {label:"B2",team:"B",kf:[[0,295,155],[1,295,155]]}],
    ball:[[0,290,150,0.2],[0.3,170,90,1.6],[0.5,75,70,0],[0.6,72,84,0.25],[0.8,230,110,0.9],[1,268,120,0]],
-   extra: `<g opacity="0"><animate attributeName="opacity" dur="7s" repeatCount="indefinite" keyTimes="0;0.25;0.27;0.6;0.62;1" values="0;0;1;1;0;0"/>
-     <rect x="160" y="22" width="68" height="22" rx="11" fill="#ffcf3f"/><text x="194" y="37" text-anchor="middle" font-size="12" font-weight="900" fill="#15231b">SWITCH!</text></g>`,
+   callouts:[[0.25,0.6,1,"SWITCH!"]],
    caps:[[0,0.3,"Lob goes over A2"],[0.3,0.62,"A1 runs the diagonal, A2 slides across"],[0.62,1,"Drop it back & rejoin at the net"]] },
 
  { id:"reset", title:"8 · Caught mid-court? Reset", dur:7,
@@ -171,7 +97,7 @@ const DOUBLES = [
      {label:"B2",team:"B",kf:[[0,295,155],[1,295,155]]}],
    ropes:[[0,1]],
    ball:[[0,290,150,0.3],[0.25,110,148,0.25],[0.3,103,148,0.2],[0.5,250,130,0.2],[0.6,262,130,0],[0.7,292,150,0.15],[0.85,220,140,0.5],[1,180,140,0]],
-   extra: zone(80,20,76,180,"NO-MAN'S LAND","#ff6b6b"),
+   zones:[[80,20,76,180,"NO-MAN'S LAND","#ff6b6b"]],
    caps:[[0,0.3,"Hard ball at you in mid-court"],[0.3,0.6,"Split-step → soft block into kitchen"],[0.6,1,"Step in → repeat → at the line ✔"]] },
 
  { id:"poach", title:"9 · The poach (advanced)", dur:7,
@@ -196,7 +122,7 @@ const DRILLS = [
    tips:["Feeder at the kitchen; worker starts at the baseline.","Every good drop = one step forward. Bad drop = one step back."],
    players:[{label:"W",team:"A",kf:[[0,40,110],[0.3,40,110],[0.5,85,110],[0.6,85,110],[0.8,125,110],[1,145,110]]},{label:"F",team:"B",kf:[[0,295,110],[1,295,110]]}],
    ball:[[0,290,110,0.2],[0.25,45,110,0.2],[0.4,255,110,0],[0.45,290,110,0.2],[0.6,90,110,0.2],[0.75,262,110,0],[0.8,290,110,0.2],[1,140,110,0.2]],
-   extra: zone(220,20,64,180,"TARGET"),
+   zones:[[220,20,64,180,"TARGET"]],
    caps:[[0,0.5,"Good drop → step in"],[0.5,1,"Finish at the kitchen line"]] },
  { id:"d-hands", title:"Fast-hands volley battle · 2 min", dur:4,
    tips:["Both at the kitchen line, quick soft volleys at chest height.","Paddle up, short punches — no big swings."],
@@ -207,95 +133,392 @@ const DRILLS = [
    tips:["Put a towel in the back third of the box. 10 serves — count hits.","Aim deep and to the backhand side."],
    players:[{label:"S",team:"A",kf:[[0,40,150],[1,40,150]]}],
    ball:[[0,40,150,0.2],[0.3,230,100,1],[0.5,385,70,0],[0.55,400,68,0.1],[0.6,40,150,0.2],[0.9,230,95,1],[1,380,55,0]],
-   extra: zone(355,25,60,80,"TARGET"),
+   zones:[[355,25,60,80,"TARGET"]],
    caps:[[0,1,"Deep = returner pinned at the baseline"]] }
 ];
 
-/* ================= STICK-FIGURE EXERCISES ================= */
-// Figure in a 120x110 box, ground at y=100. Hip at (60,58).
-function limb(x,y,len,vals,dur,color="#0f5132",w=6,kt){
-  return `<line x1="${x}" y1="${y}" x2="${x}" y2="${y+len}" stroke="${color}" stroke-width="${w}" stroke-linecap="round">
-    <animateTransform attributeName="transform" type="rotate" dur="${dur}s" repeatCount="indefinite" ${kt?`keyTimes="${kt}"`:""}
-      values="${vals.map(a=>`${a} ${x} ${y}`).join(";")}"/></line>`;
+
+/* ===================== MATH ===================== */
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t*t*(3-2*t);
+function sampleKf(kf,t,cols,smooth){
+  if(t<=kf[0][0]) return kf[0].slice(1,1+cols);
+  for(let i=0;i<kf.length-1;i++){
+    const a=kf[i],b=kf[i+1];
+    if(t<=b[0]){ let u=(t-a[0])/Math.max(1e-6,b[0]-a[0]); if(smooth) u=ease(u);
+      const o=[]; for(let c=1;c<=cols;c++) o.push(lerp(a[c],b[c],u)); return o; }
+  }
+  return kf[kf.length-1].slice(1,1+cols);
 }
-function figure({legA=[0],legB=[0],armA=[0],armB=[0],body=[[0,0]],lean=[0],dur=2,kt=null,floor=true,extra=""}){
-  const hip=[60,58], sh=[60,28];
-  const bt = `<animateTransform attributeName="transform" type="translate" dur="${dur}s" repeatCount="indefinite" ${kt?`keyTimes="${kt}"`:""} values="${body.map(b=>b.join(",")).join(";")}"/>`;
-  const torso = `<g><animateTransform attributeName="transform" type="rotate" dur="${dur}s" repeatCount="indefinite" ${kt?`keyTimes="${kt}"`:""} values="${lean.map(a=>`${a} ${hip[0]} ${hip[1]}`).join(";")}"/>
-      <line x1="${hip[0]}" y1="${hip[1]}" x2="${sh[0]}" y2="${sh[1]}" stroke="#0f5132" stroke-width="7" stroke-linecap="round"/>
-      <circle cx="60" cy="16" r="9" fill="#0f5132"/>
-      ${limb(sh[0],sh[1]+2,26,armB,dur,"#2a6a46",5,kt)}${limb(sh[0],sh[1]+2,26,armA,dur,"#0f5132",5,kt)}</g>`;
-  const legs = limb(hip[0],hip[1],40,legB,dur,"#2a6a46",6,kt)+limb(hip[0],hip[1],40,legA,dur,"#0f5132",6,kt);
-  return `<svg viewBox="0 0 120 110" class="fig">${floor?`<line x1="8" y1="100" x2="112" y2="100" stroke="#cfd8c8" stroke-width="3" stroke-linecap="round"/>`:""}${extra}<g>${bt}${legs}${torso}</g></svg>`;
+function ik(ax,ay,bx,by,l1,l2,bend){
+  let dx=bx-ax,dy=by-ay,d=Math.hypot(dx,dy)||1e-6;
+  const dm=Math.min(d,l1+l2-0.01); if(d>dm){ bx=ax+dx/d*dm; by=ay+dy/d*dm; dx=bx-ax; dy=by-ay; d=dm; }
+  const a=(l1*l1-l2*l2+d*d)/(2*d), h=Math.sqrt(Math.max(0,l1*l1-a*a));
+  const mx=ax+a*dx/d, my=ay+a*dy/d;
+  return [mx+bend*h*(-dy/d), my+bend*h*(dx/d), bx, by];
 }
-function holdRing(sec=30){
-  return `<svg viewBox="0 0 44 44" class="ring"><circle cx="22" cy="22" r="18" fill="none" stroke="#e2e8dc" stroke-width="5"/>
-    <circle cx="22" cy="22" r="18" fill="none" stroke="#1f8a4c" stroke-width="5" stroke-linecap="round" stroke-dasharray="113.1" transform="rotate(-90 22 22)">
-      <animate attributeName="stroke-dashoffset" values="113.1;0" dur="${sec}s" repeatCount="indefinite"/></circle>
-    <text x="22" y="26" text-anchor="middle" font-size="11" font-weight="800" fill="#15231b">${sec}s</text></svg>`;
+function lerpPose(a,b,u){
+  const o={};
+  for(const k in a){ const va=a[k], vb=b[k]===undefined?va:b[k];
+    o[k]=Array.isArray(va)? va.map((x,i)=>lerp(x,vb[i],u)) : (typeof va==="number"? lerp(va,vb,u) : va); }
+  for(const k in b) if(!(k in o)) o[k]=b[k];
+  return o;
 }
-const WARMUP = [
- {name:"Leg swings (front–back)", reps:"10 each leg", tip:"Hold the fence for balance. Loosens hips & hamstrings.",
-  svg: figure({legA:[35,-45,35], legB:[0], armA:[-20,25,-20], armB:[20,-20,20], dur:1.6})},
- {name:"Side leg swings", reps:"10 each leg", tip:"Swing across the body and out. Opens hips for side-to-side moves.",
-  svg: figure({legA:[-30,35,-30], legB:[5], armA:[60], armB:[-60], dur:1.6})},
- {name:"Walking lunges", reps:"8 each side", tip:"Long step, back knee toward the floor, chest tall.",
-  svg: figure({legA:[-30,0,30,0,-30], legB:[30,0,-30,0,30], body:[[0,10],[0,0],[0,10],[0,0],[0,10]], armA:[10], armB:[-10], dur:2.4})},
- {name:"Side shuffles", reps:"3 × baseline–sideline", tip:"Low athletic stance, don't cross your feet — it's your court movement.",
-  svg: figure({legA:[-18,-8,-18], legB:[18,8,18], body:[[-28,4],[28,4],[-28,4]], armA:[35], armB:[-35], dur:1.8})},
- {name:"High knees", reps:"20 seconds", tip:"Light on the toes. Gets the heart rate up.",
-  svg: figure({legA:[-80,0,0,0,-80], legB:[0,0,-80,0,0], armA:[40,-30,40], armB:[-30,40,-30], body:[[0,-2],[0,0],[0,-2],[0,0],[0,-2]], dur:1})},
- {name:"Arm circles + wrist rolls", reps:"10 forward, 10 back", tip:"Big slow circles, then roll the wrists. Shoulders & forearms ready.",
-  svg: figure({armA:[0,360], armB:[180,540], dur:2})},
- {name:"Calf raises", reps:"15", tip:"Up on the toes, slow down. Protects the Achilles for quick starts.",
-  svg: figure({body:[[0,0],[0,-8],[0,0]], armA:[10], armB:[-10], dur:1.4})},
- {name:"Split-step practice", reps:"10", tip:"Small hop landing on both feet as the 'opponent' hits. The #1 footwork habit.",
-  svg: figure({legA:[-12,-22,-12], legB:[12,22,12], body:[[0,0],[0,-10],[0,4],[0,0]], kt:"0;0.4;0.7;1", armA:[-50], armB:[50], dur:1.2})}
+function poseAt(frames,t){ // frames: [[t,pose],...] t in 0..1, eased
+  if(t<=frames[0][0]) return frames[0][1];
+  for(let i=0;i<frames.length-1;i++){ const a=frames[i],b=frames[i+1];
+    if(t<=b[0]) return lerpPose(a[1],b[1],ease((t-a[0])/Math.max(1e-6,b[0]-a[0]))); }
+  return frames[frames.length-1][1];
+}
+
+/* ===================== LOOKS ===================== */
+const SKIN=["#f1c7a5","#c98e63","#8d5a3b","#e0ac82","#b87652","#6e4429"];
+const HAIR=["#2b1d14","#141414","#5a3a22","#1e1e1e","#3b2a1d","#0d0d0d"];
+const TEAM={A:{shirt:"#1f8a4c",shirt2:"#176b3a",shorts:"#22313a",accent:"#d4f25c"},B:{shirt:"#2f6fd6",shirt2:"#2456a6",shorts:"#2a2a35",accent:"#ffcf3f"}};
+
+function rr(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function seg(ctx,x1,y1,x2,y2,w,col){ ctx.strokeStyle=col; ctx.lineWidth=w; ctx.lineCap="round"; ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); }
+function paddle(ctx,ex,ey,hx,hy,s,col){
+  const a=Math.atan2(hy-ey,hx-ex);
+  ctx.save(); ctx.translate(hx,hy); ctx.rotate(a);
+  ctx.fillStyle="#333"; rr(ctx,-1*s,-1.3*s,5*s,2.6*s,1*s); ctx.fill();
+  ctx.fillStyle=col; ctx.strokeStyle="rgba(0,0,0,.35)"; ctx.lineWidth=.8*s;
+  ctx.beginPath(); ctx.ellipse(9*s,0,6*s,4.6*s,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+
+/* ---------- FRONT/BACK VIEW PERSON (court scenes) ----------
+ pose (units, feet on y=0, up is negative):
+ {crouch, shift, lf:[x,lift], rf:[x,lift], lh:[x,y], rh:[x,y]}  */
+function drawFront(ctx,X,Y,s,pose,look,back,label){
+  const T=TEAM[look.team];
+  ctx.save(); ctx.translate(X,Y); ctx.scale(s,s);
+  // shadow
+  ctx.fillStyle="rgba(0,0,0,.22)"; ctx.beginPath(); ctx.ellipse(0,0,15,4,0,0,Math.PI*2); ctx.fill();
+  const c=pose.crouch||0, sh=pose.shift||0, bob=pose.bob||0;
+  const hipY=-35+c*6+bob, shY=hipY-23, hx=sh*0.5;
+  const hipL=[hx-5,hipY], hipR=[hx+5,hipY];
+  const fL=[pose.lf[0],-pose.lf[1]], fR=[pose.rf[0],-pose.rf[1]];
+  const kL=ik(hipL[0],hipL[1],fL[0],fL[1],18,18,1), kR=ik(hipR[0],hipR[1],fR[0],fR[1],18,18,-1);
+  // legs
+  for(const [h,k] of [[hipL,kL],[hipR,kR]]){
+    seg(ctx,h[0],h[1],k[0],k[1],7.5,look.skin); seg(ctx,k[0],k[1],k[2],k[3],6.5,look.skin);
+    ctx.fillStyle="#f4f4f4"; ctx.strokeStyle="#9aa"; ctx.lineWidth=1; rr(ctx,k[2]-4.5,k[3]-3,9,5,2.5); ctx.fill(); ctx.stroke();
+    ctx.fillStyle="#fff"; rr(ctx,k[2]-3,k[3]-6.5,6,4,1.5); ctx.fill(); // socks
+  }
+  // shorts
+  ctx.fillStyle=T.shorts; ctx.beginPath(); ctx.moveTo(hx-11,hipY-4); ctx.lineTo(hx+11,hipY-4);
+  ctx.lineTo((hipR[0]+kR[0])/2+5,(hipR[1]+kR[1])/2); ctx.lineTo(hx+1,hipY+5); ctx.lineTo(hx-1,hipY+5);
+  ctx.lineTo((hipL[0]+kL[0])/2-5,(hipL[1]+kL[1])/2); ctx.closePath(); ctx.fill();
+  // torso (shirt)
+  const sL=[sh-11,shY+2], sR=[sh+11,shY+2];
+  ctx.fillStyle=T.shirt; ctx.beginPath(); ctx.moveTo(sL[0]-2,shY); ctx.quadraticCurveTo(sh,shY-3,sR[0]+2,shY);
+  ctx.lineTo(hx+11,hipY-2); ctx.lineTo(hx-11,hipY-2); ctx.closePath(); ctx.fill();
+  ctx.fillStyle=T.accent; ctx.fillRect(hx-11,hipY-5,22,2.2);
+  if(back){ ctx.fillStyle="rgba(255,255,255,.9)"; ctx.font="bold 9px system-ui"; ctx.textAlign="center"; ctx.fillText(label||"",sh*0.75+hx*0.25,shY+13); }
+  else { ctx.strokeStyle=T.shirt2; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(sh-4,shY-1); ctx.lineTo(sh,shY+4); ctx.lineTo(sh+4,shY-1); ctx.stroke(); }
+  // arms
+  const pR=look.paddleRight;
+  const eL=ik(sL[0],sL[1],pose.lh[0],pose.lh[1],13,12,-1), eR=ik(sR[0],sR[1],pose.rh[0],pose.rh[1],13,12,1);
+  for(const [S,E] of [[sL,eL],[sR,eR]]){
+    seg(ctx,S[0],S[1],E[0],E[1],6,T.shirt); seg(ctx,S[0],S[1],E[0],E[1],5,look.skin);
+    ctx.fillStyle=T.shirt; ctx.beginPath(); ctx.arc(S[0],S[1]+1,3.6,0,Math.PI*2); ctx.fill();
+    seg(ctx,E[0],E[1],E[2],E[3],4.5,look.skin);
+  }
+  const PH=pR?eR:eL; paddle(ctx,PH[0],PH[1],PH[2],PH[3],1,look.paddle);
+  // neck + head
+  seg(ctx,sh,shY,sh,shY-4,4,look.skin);
+  const hy=shY-11;
+  ctx.fillStyle=look.skin; ctx.beginPath(); ctx.arc(sh,hy,7.5,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle=look.hair;
+  if(back){ ctx.beginPath(); ctx.arc(sh,hy-0.5,7.8,0,Math.PI*2); ctx.fill(); }
+  else { ctx.beginPath(); ctx.arc(sh,hy-1.5,7.8,Math.PI*1.02,Math.PI*1.98); ctx.fill();
+    ctx.fillStyle="#222"; ctx.beginPath(); ctx.arc(sh-2.6,hy+0.5,0.9,0,7); ctx.arc(sh+2.6,hy+0.5,0.9,0,7); ctx.fill();
+    ctx.strokeStyle="#7a3b2a"; ctx.lineWidth=1; ctx.beginPath(); ctx.arc(sh,hy+2.5,2.2,0.2,Math.PI-0.2); ctx.stroke(); }
+  if(look.visor){ ctx.fillStyle=T.accent; ctx.fillRect(sh-8,hy-5,16,2.6); }
+  ctx.restore();
+}
+
+/* ---------- SIDE VIEW PERSON (exercises) ----------
+ pose: {hip:[x,y], lean(deg, + = forward), lf,rf:[x,y] (ankle), lh,rh:[x,y], toeL,toeR (deg tilt), kb:{l,r} knee bend dir, eb:{l,r}} */
+function drawSide(ctx,pose,look,props){
+  const T=TEAM.A, H=pose.hip, L=(pose.lean||0)*Math.PI/180;
+  const S=[H[0]+Math.sin(L)*30,H[1]-Math.cos(L)*30], HD=[H[0]+Math.sin(L)*43,H[1]-Math.cos(L)*43];
+  ctx.fillStyle="rgba(0,0,0,.15)"; ctx.beginPath(); ctx.ellipse(H[0],0,22,4,0,0,7); ctx.fill();
+  const kb=pose.kb||{l:-1,r:-1}, eb=pose.eb||{l:1,r:1};
+  const legs=[["l",pose.lf,"#c99a7a"],["r",pose.rf,look.skin]];
+  const arms=[["l",pose.lh],["r",pose.rh]];
+  function leg(side,F,col,dark){
+    const K=ik(H[0],H[1],F[0],F[1],25,24,kb[side]);
+    seg(ctx,H[0],H[1],K[0],K[1],9,dark?shade(T.shorts):T.shorts);
+    seg(ctx,(H[0]+K[0])/2,(H[1]+K[1])/2,K[0],K[1],8,dark?shade(look.skin):look.skin);
+    seg(ctx,K[0],K[1],K[2],K[3],7,dark?shade(look.skin):look.skin);
+    const tilt=((side==="l"?pose.toeL:pose.toeR)||0)*Math.PI/180;
+    ctx.save(); ctx.translate(K[2],K[3]); ctx.rotate(-tilt); ctx.fillStyle=dark?"#cfcfcf":"#f6f6f6"; ctx.strokeStyle="#8a9"; ctx.lineWidth=1;
+    rr(ctx,-4,-3,15,6,3); ctx.fill(); ctx.stroke(); ctx.restore();
+  }
+  function arm(side,Hd,dark){
+    const E=ik(S[0],S[1],Hd[0],Hd[1],17,16,eb[side]);
+    seg(ctx,S[0],S[1],E[0],E[1],7,dark?shade(T.shirt):T.shirt);
+    seg(ctx,(S[0]+E[0])/2,(S[1]+E[1])/2,E[0],E[1],5.5,dark?shade(look.skin):look.skin);
+    seg(ctx,E[0],E[1],E[2],E[3],5,dark?shade(look.skin):look.skin);
+    ctx.fillStyle=dark?shade(look.skin):look.skin; ctx.beginPath(); ctx.arc(E[2],E[3],3,0,7); ctx.fill();
+  }
+  if(props) props(ctx,"back");
+  arm("l",pose.lh,true); leg("l",pose.lf,null,true);
+  // torso
+  ctx.save(); ctx.translate(H[0],H[1]); ctx.rotate(L);
+  ctx.fillStyle=T.shorts; rr(ctx,-8,-6,16,12,5); ctx.fill();
+  ctx.fillStyle=T.shirt; rr(ctx,-8.5,-33,17,30,7); ctx.fill();
+  ctx.fillStyle=T.accent; ctx.fillRect(-8.5,-6,17,2.5);
+  ctx.restore();
+  leg("r",pose.rf,null,false);
+  // head
+  seg(ctx,S[0],S[1],HD[0]-Math.sin(L)*6,HD[1]+Math.cos(L)*6,5,look.skin);
+  ctx.fillStyle=look.skin; ctx.beginPath(); ctx.arc(HD[0],HD[1],8.5,0,7); ctx.fill();
+  ctx.fillStyle=look.hair; ctx.beginPath(); ctx.arc(HD[0]-1.2,HD[1]-1.5,8.6,Math.PI*0.95,Math.PI*2.05); ctx.fill();
+  ctx.beginPath(); ctx.arc(HD[0]-5,HD[1]+0.5,4.5,Math.PI*0.5,Math.PI*1.5); ctx.fill();
+  ctx.fillStyle="#222"; ctx.beginPath(); ctx.arc(HD[0]+4.6,HD[1]+0.2,1,0,7); ctx.fill();
+  ctx.fillStyle=TEAM.A.accent; ctx.save(); ctx.translate(HD[0],HD[1]); ctx.rotate(L); ctx.fillRect(-7,-6.5,16,2.6); ctx.restore();
+  arm("r",pose.rh,false);
+  if(props) props(ctx,"front");
+}
+function shade(hex){ const n=parseInt(hex.slice(1),16); const f=.78; return `rgb(${(n>>16&255)*f|0},${(n>>8&255)*f|0},${(n&255)*f|0})`; }
+
+/* ===================== COURT (TV CAMERA) ===================== */
+const CW=360, CH=300;
+function proj(X,Y){ const z=(X+200)/220; return [180+(Y-110)*1.68/z, 11+279/z, 1/z]; }
+function drawCourt(ctx,sc){
+  // sky / backdrop
+  const g=ctx.createLinearGradient(0,0,0,CH); g.addColorStop(0,"#16324a"); g.addColorStop(.35,"#1f4a5e"); g.addColorStop(1,"#15362c");
+  ctx.fillStyle=g; ctx.fillRect(0,0,CW,CH);
+  // lights
+  ctx.fillStyle="rgba(255,240,200,.08)"; for(const x of [40,320]){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x-60,CH); ctx.lineTo(x+60,CH); ctx.fill(); }
+  const quad=(x1,y1,x2,y2,col)=>{ const a=proj(x1,y1),b=proj(x1,y2),c=proj(x2,y2),d=proj(x2,y1); ctx.fillStyle=col; ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.lineTo(c[0],c[1]); ctx.lineTo(d[0],d[1]); ctx.closePath(); ctx.fill(); };
+  quad(-10,-20,450,240,"#2b6f4a"); // apron
+  quad(20,20,420,200,"#3a8fd0");   // court surface (blue)
+  quad(156,20,284,200,"#5aa7e0");  // kitchen tint
+  for(const z of (sc.zones||[])){ quad(z[0],z[1],z[0]+z[2],z[1]+z[3], z[5]==="#ff6b6b"?"rgba(255,107,107,.35)":"rgba(255,207,63,.38)");
+    const p=proj(z[0]+z[2]/2,z[1]+z[3]/2); ctx.fillStyle="rgba(10,30,20,.75)"; ctx.font=`800 ${Math.round(11*p[2]+3)}px system-ui`; ctx.textAlign="center"; ctx.fillText(z[4],p[0],p[1]+4); }
+  const line=(x1,y1,x2,y2,w=2)=>{ const a=proj(x1,y1),b=proj(x2,y2); ctx.strokeStyle="#fff"; ctx.lineWidth=w*((a[2]+b[2])/2)+.6; ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke(); };
+  line(20,20,420,20); line(20,200,420,200); line(20,20,20,200); line(420,20,420,200);
+  line(156,20,156,200); line(284,20,284,200); line(20,110,156,110); line(284,110,420,110);
+  for(const l of (sc.lines||[])){ const a=proj(l[0],l[1]),b=proj(l[2],l[3]); ctx.setLineDash([4,5]); ctx.strokeStyle="rgba(255,255,255,.75)"; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke(); ctx.setLineDash([]); }
+}
+function drawNet(ctx){
+  const a=proj(220,10),b=proj(220,210), h=30;
+  const ha=h*a[2], hb=h*b[2];
+  ctx.fillStyle="rgba(20,20,20,.45)"; ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.lineTo(b[0],b[1]-hb); ctx.lineTo(a[0],a[1]-ha); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle="rgba(255,255,255,.25)"; ctx.lineWidth=.6;
+  for(let i=1;i<14;i++){ const u=i/14; ctx.beginPath(); ctx.moveTo(lerp(a[0],b[0],u),lerp(a[1],b[1],u)); ctx.lineTo(lerp(a[0],b[0],u),lerp(a[1]-ha,b[1]-hb,u)); ctx.stroke(); }
+  ctx.strokeStyle="#fff"; ctx.lineWidth=2.4; ctx.beginPath(); ctx.moveTo(a[0],a[1]-ha); ctx.lineTo(b[0],b[1]-hb); ctx.stroke();
+  ctx.fillStyle="#ddd"; ctx.fillRect(a[0]-1.5,a[1]-ha-2,3,ha+2); ctx.fillRect(b[0]-1.5,b[1]-hb-2,3,hb+2);
+}
+
+/* Build a scene "simulation" from playbook data */
+function buildSim(sc){
+  const dur=sc.dur, looks=[];
+  sc.players.forEach((p,i)=>looks.push({team:p.team,skin:SKIN[(i*2+(p.team==="B"?1:0))%SKIN.length],hair:HAIR[(i+3)%HAIR.length],
+    paddle:["#ff7a59","#ffcf3f","#9b59b6","#e84393"][i%4],paddleRight:i%3!==2,visor:i%2===0}));
+  // contacts: ball keyframes near a player
+  const contacts=[];
+  if(sc.ball){ for(let i=0;i<sc.ball.length-1;i++){ const [t,x,y,h]=sc.ball[i]; if(h>1.8) continue;
+    let best=-1,bd=34; sc.players.forEach((p,j)=>{ const q=sampleKf(p.kf,t,2,true); const d=Math.hypot(q[0]-x,q[1]-y); if(d<bd){bd=d;best=j;} });
+    if(best>=0&&(contacts.length===0||!(contacts[contacts.length-1].p===best&&Math.abs(contacts[contacts.length-1].t-t)<0.05))) contacts.push({t,p:best,h,y}); } }
+  // split steps: when an opponent contacts, others on the other team hop
+  return {sc,dur,looks,contacts};
+}
+function playerPose(sim,i,t){
+  const p=sim.sc.players[i], dur=sim.dur, look=sim.looks[i];
+  const q=sampleKf(p.kf,t,2,true), q2=sampleKf(p.kf,Math.min(1,t+0.01),2,true);
+  const vx=(q2[0]-q[0])/(0.01*dur), vy=(q2[1]-q[1])/(0.01*dur), sp=Math.hypot(vx,vy);
+  const back=p.team==="A";
+  const sg=(look.paddleRight?1:-1)*(back?1:-1); // screen side of the paddle hand
+  const ts=t*dur;
+  const run=clamp((sp-10)/25,0,1), ph=ts*Math.PI*2*2.6;
+  const lateral=(vy)*(back?1:-1)/60; // screen-x drift lean
+  let pose={crouch:0.32-run*0.2, shift:clamp(lateral*4,-4,4), bob:-Math.abs(Math.sin(ph))*2.5*run,
+    lf:[-6+Math.sin(ph)*2*run, Math.max(0,Math.sin(ph))*9*run], rf:[6-Math.sin(ph)*2*run, Math.max(0,-Math.sin(ph))*9*run],
+    lh:[-sg*7+(-sg)*Math.sin(ph)*2*run,-47+Math.sin(ph)*4*run], rh:[sg*8,-48-Math.sin(ph)*3*run]};
+  // idle breathing / ready bounce
+  pose.bob+=Math.sin(ts*Math.PI*2*1.1)*0.6*(1-run);
+  // swing
+  const W1=0.32,W2=0.34;
+  for(const c of sim.contacts){ if(c.p!==i) continue;
+    const dt=ts-c.t*dur; if(dt<-W1||dt>W2) continue;
+    const u=dt<0? dt/W1 : dt/W2; // -1..1
+    const ballSide=((c.y-q[1])*(back?1:-1))*sg>=-4; // forehand if ball on paddle side
+    let B,C,F;
+    if(c.h>0.85){ B=[sg*8,-84]; C=[sg*7,-90]; F=[-sg*6,-44]; }
+    else if(ballSide){ B=[sg*24,-38]; C=[sg*15,-46-c.h*12]; F=[-sg*4,-60]; }
+    else { B=[-sg*20,-42]; C=[-sg*12,-47-c.h*10]; F=[sg*16,-58]; }
+    const soft=c.h<0.35?0.55:1; // dinks: shorter swing
+    const lerp2=(a,b,k)=>[lerp(a[0],b[0],k),lerp(a[1],b[1],k)];
+    const ready=pose.rh; B=lerp2(ready,B,soft); F=lerp2(ready,F,soft);
+    const hand = u<0 ? lerp2(C,B,ease(-u)) : lerp2(C,F,ease(u));
+    const env=1-Math.max(0,Math.abs(u)-0.75)/0.25; // blend in/out at edges
+    pose.rh=lerp2(pose.rh,hand,clamp(env,0,1));
+    pose.crouch=Math.max(pose.crouch,0.7*(1-Math.abs(u)));
+    pose.shift+=(ballSide?sg:-sg)*2*(1-Math.abs(u));
+    if(c.h>0.85){ pose.lh=lerp2(pose.lh,[-sg*6,-80],clamp(1-Math.abs(u),0,1)); }
+  }
+  // swap hands if paddle is in left hand (pose.rh = paddle hand by convention)
+  if(!look.paddleRight){ const tmp=pose.lh; pose.lh=pose.rh; pose.rh=tmp; }
+  // mirror for front view? hands given in screen coords already; nothing to do
+  return {x:q[0],y:q[1],pose,back};
+}
+function drawScene(ctx,sim,t){
+  const sc=sim.sc;
+  drawCourt(ctx,sc);
+  const items=[];
+  sc.players.forEach((p,i)=>{ const st=playerPose(sim,i,t); const pr=proj(st.x,st.y); items.push({z:pr[1],draw:()=>drawFront(ctx,pr[0],pr[1],pr[2]*1.15,st.pose,sim.looks[i],st.back,p.label)}); });
+  let ballInfo=null;
+  if(sc.ball){ const b=sampleKf(sc.ball,t,3,false); const hb=sampleKf(sc.ball,t,3,true)[2]; const h=(b[2]+hb)/2;
+    const pr=proj(b[0],b[1]); ballInfo={pr,h}; }
+  // far → near; net sits at its depth
+  const netY=proj(220,110)[1];
+  items.push({z:netY+0.01,draw:()=>drawNet(ctx)});
+  if(ballInfo){ const {pr,h}=ballInfo; const by=pr[1]-h*70*pr[2];
+    items.push({z:pr[1]+0.02,draw:()=>{ ctx.fillStyle="rgba(0,0,0,.3)"; ctx.beginPath(); ctx.ellipse(pr[0],pr[1],5*pr[2]+1,2*pr[2]+.6,0,0,7); ctx.fill();
+      const r=4.2*pr[2]+1.6; const g=ctx.createRadialGradient(pr[0]-r/3,by-r/3,r/5,pr[0],by,r); g.addColorStop(0,"#f8ff9c"); g.addColorStop(1,"#c8e03a");
+      ctx.fillStyle=g; ctx.beginPath(); ctx.arc(pr[0],by,r,0,7); ctx.fill(); ctx.strokeStyle="rgba(90,110,20,.6)"; ctx.lineWidth=.8; ctx.stroke(); }}); }
+  items.sort((a,b)=>a.z-b.z).forEach(it=>it.draw());
+  // callouts
+  for(const c of (sc.callouts||[])){ if(t<c[0]||t>c[1]) continue; const st=playerPose(sim,c[2],t); const pr=proj(st.x,st.y);
+    const y=pr[1]-95*pr[2]-8; ctx.font="900 13px system-ui"; const w=ctx.measureText(c[3]).width+16;
+    ctx.fillStyle="#ffcf3f"; rr(ctx,pr[0]-w/2,y-16,w,20,10); ctx.fill(); ctx.fillStyle="#15231b"; ctx.textAlign="center"; ctx.fillText(c[3],pr[0],y-1.5); }
+}
+
+/* ===================== EXERCISES (side view) ===================== */
+const STAND={hip:[0,-49],lean:0,lf:[-3,-3],rf:[3,-3],lh:[-2,-24],rh:[4,-24]};
+const P=(o)=>Object.assign({},STAND,o);
+const fence=(ctx,layer)=>{ if(layer!=="back") return; ctx.strokeStyle="#9aa79f"; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(46,0); ctx.lineTo(46,-95); ctx.stroke();
+  ctx.strokeStyle="rgba(154,167,159,.45)"; ctx.lineWidth=1; for(let y=-90;y<0;y+=9){ ctx.beginPath(); ctx.moveTo(40,y); ctx.lineTo(52,y+6); ctx.stroke(); } };
+const PAD=(ctx,layer)=>{};
+const EX_PRE=[
+ {name:"Leg swings (front–back)",reps:"10 each leg",tip:"Hold the fence, swing from the hip, stay tall. Loosens hips & hamstrings.",dur:2,props:fence,
+  frames:[[0,P({lh:[40,-62],rh:[40,-60],rf:[30,-22],kb:{l:-1,r:-1}})],[.5,P({lh:[40,-62],rh:[40,-60],rf:[-30,-20],lean:6})],[1,P({lh:[40,-62],rh:[40,-60],rf:[30,-22]})]]},
+ {name:"Walking lunges",reps:"8 each side",tip:"Long step, back knee drops toward the floor, chest tall, front knee over the ankle.",dur:3.2,
+  frames:[[0,P({})],[.25,P({hip:[2,-30],lf:[-28,-3],rf:[24,-3],toeL:25,lh:[-2,-10],rh:[6,-10]})],[.5,P({})],[.75,P({hip:[2,-30],rf:[-28,-3],lf:[24,-3],toeR:25,lh:[6,-10],rh:[-2,-10]})],[1,P({})]]},
+ {name:"High knees",reps:"20 seconds",tip:"Quick feet, light on the toes, drive the arms. Wakes the heart up.",dur:0.9,
+  frames:[[0,P({hip:[0,-51],rf:[14,-38],lf:[-2,-3],rh:[-12,-38],lh:[14,-48],lean:-4})],[.5,P({hip:[0,-51],lf:[14,-38],rf:[-2,-3],lh:[-12,-38],rh:[14,-48],lean:-4})],[1,P({hip:[0,-51],rf:[14,-38],lf:[-2,-3],rh:[-12,-38],lh:[14,-48],lean:-4})]]},
+ {name:"Butt kicks",reps:"20 seconds",tip:"Heels up toward the glutes, quick turnover. Warms the hamstrings.",dur:0.9,
+  frames:[[0,P({rf:[-16,-38],kb:{l:-1,r:-1},rh:[14,-40],lh:[-10,-36]})],[.5,P({lf:[-16,-38],rh:[-10,-36],lh:[14,-40]})],[1,P({rf:[-16,-38],rh:[14,-40],lh:[-10,-36]})]]},
+ {name:"Calf raises",reps:"15",tip:"Rise onto the toes, 1-second pause, lower slowly. Ready for quick starts.",dur:1.8,
+  frames:[[0,P({})],[.45,P({hip:[0,-55],lf:[-3,-9],rf:[3,-9],toeL:35,toeR:35})],[.6,P({hip:[0,-55],lf:[-3,-9],rf:[3,-9],toeL:35,toeR:35})],[1,P({})]]},
+ {name:"Ready-position split step",reps:"10",tip:"Paddle up, small hop as the opponent hits, land wide and low. The #1 footwork habit.",dur:1.4,
+  frames:[[0,P({hip:[0,-42],lf:[-10,-3],rf:[12,-3],lean:12,lh:[16,-46],rh:[20,-44]})],[.35,P({hip:[0,-55],lf:[-6,-10],rf:[8,-10],lean:8,lh:[16,-54],rh:[20,-52]})],[.55,P({hip:[0,-38],lf:[-13,-3],rf:[15,-3],lean:14,lh:[17,-44],rh:[21,-42]})],[1,P({hip:[0,-42],lf:[-10,-3],rf:[12,-3],lean:12,lh:[16,-46],rh:[20,-44]})]]},
+ {name:"Arm circles",reps:"10 forward + 10 back",tip:"Big slow circles, then small fast ones. Shoulders ready to swing.",dur:2,
+  frames:Array.from({length:9},(_,i)=>{ const a=i/8*Math.PI*2; return [i/8,P({rh:[Math.sin(a)*33,-79+Math.cos(a)*33*-1+(-0)],lh:[Math.sin(a+Math.PI)*31,-79-Math.cos(a+Math.PI)*31]})]; })},
+ {name:"Shadow swings",reps:"10 forehand, 10 backhand",tip:"Slow, relaxed practice swings with the paddle — turn the shoulders, finish high.",dur:1.6,paddle:true,
+  frames:[[0,P({hip:[0,-46],lf:[-8,-3],rf:[10,-3],lean:6,rh:[-24,-36],lh:[8,-40]})],[.45,P({hip:[0,-46],lf:[-8,-3],rf:[10,-3],lean:8,rh:[26,-44],lh:[10,-42]})],[.7,P({hip:[0,-47],lf:[-8,-3],rf:[10,-3],lean:4,rh:[14,-74],lh:[6,-50]})],[1,P({hip:[0,-46],lf:[-8,-3],rf:[10,-3],lean:6,rh:[-24,-36],lh:[8,-40]})]]}
 ];
-const STRETCH = [
- {name:"Calf stretch", tip:"Hands on the fence, back leg straight, heel down.", lean:[-25], legA:[-20], legB:[28], armA:[-100], armB:[-95]},
- {name:"Hamstring hinge", tip:"Heel forward, toes up, hinge from the hips with a flat back.", lean:[-50], legA:[-28], legB:[6], armA:[-30], armB:[-20]},
- {name:"Quad pull", tip:"Hold your ankle behind you, knees together, stand tall.", lean:[0], legA:[0], legB:[55], armA:[-20], armB:[30]},
- {name:"Hip flexor lunge", tip:"Back knee down, push hips forward gently.", lean:[5], legA:[-45], legB:[70], armA:[0], armB:[0], body:[[0,14]]},
- {name:"Cross-body shoulder", tip:"Pull your paddle arm across the chest; switch.", lean:[0], legA:[-6], legB:[6], armA:[-90], armB:[-70]},
- {name:"Forearm / wrist", tip:"Arm straight, gently pull fingers back, then down.", lean:[0], legA:[-6], legB:[6], armA:[-90], armB:[-60]}
+const breathe=(base,d)=>[[0,base],[.5,Object.assign({},base,{hip:[base.hip[0]+d[0],base.hip[1]+d[1]]})],[1,base]];
+const EX_POST=[
+ {name:"Calf stretch",tip:"Hands on the fence, back leg straight, heel pressed down. Switch legs.",dur:4,props:fence,hold:true,
+  frames:breathe(P({hip:[2,-45],lean:22,lf:[-30,-3],rf:[14,-3],lh:[44,-72],rh:[44,-70],kb:{l:-1,r:-1}}),[1.5,0.5])},
+ {name:"Hamstring hinge",tip:"Front heel down, toes up, soft back knee, hinge forward with a flat back.",dur:4,hold:true,
+  frames:breathe(P({hip:[-6,-44],lean:48,rf:[26,-3],lf:[-14,-3],toeR:-25,rh:[18,-28],lh:[16,-26]}),[0,1.5])},
+ {name:"Standing quad pull",tip:"Hold the ankle behind you, knees together, hips tucked. Fence for balance.",dur:4,props:fence,hold:true,
+  frames:breathe(P({hip:[0,-50],lf:[0,-3],rf:[-16,-42],kb:{l:-1,r:-1},rh:[-16,-44],lh:[44,-66]}),[0,-0.8])},
+ {name:"Kneeling hip-flexor",tip:"Back knee down, tuck the hips, gently push forward. Great after lots of lunging.",dur:4,hold:true,
+  frames:breathe(P({hip:[0,-26],lean:-4,rf:[24,-3],lf:[-32,-4],toeL:-10,kb:{l:-1,r:-1},lh:[22,-30],rh:[24,-28]}),[2.5,0])},
+ {name:"Chest & shoulder opener",tip:"Clasp hands behind your back, straighten the arms and gently lift. Opens up the chest after lots of forward swings.",dur:4,hold:true,
+  frames:breathe(P({lean:-6,rh:[-22,-44],lh:[-21,-45],eb:{l:-1,r:-1}}),[0,-0.6])},
+ {name:"Forearm & wrist",tip:"Arm straight, palm out, gently pull the fingers back. Then palm down. Paddle hand loves this.",dur:4,hold:true,
+  frames:breathe(P({rh:[34,-70],lh:[33,-74],eb:{l:1,r:1}}),[0,-0.5])}
 ];
 
-/* ================= RENDER ================= */
-function tipsList(t){ return `<ul class="tl">${t.map(x=>`<li>${x}</li>`).join("")}</ul>`; }
-function sceneCard(s, isDrill){
-  return `<div class="pb">
-    <div class="pb-h"><b>${s.title}</b></div>
-    ${scene(s)}
-    ${s.why?`<div class="small muted" style="margin:6px 2px">${s.why}</div>`:""}
-    ${tipsList(s.tips)}
-  </div>`;
+/* ===================== PLAYERS (UI) ===================== */
+const live=new Set(); let rafOn=false;
+function loop(now){
+  for(const v of live){ if(!v.visible) continue;
+    if(v.playing){ if(v.last!=null) v.t=(v.t+(now-v.last)/1000*v.speed/v.dur)%1; }
+    v.last=now; v.draw(v.t); if(v.onTick) v.onTick(v.t); }
+  requestAnimationFrame(loop);
 }
+function startLoop(){ if(!rafOn){ rafOn=true; requestAnimationFrame(loop); } }
+function makeCanvas(w,h){ const c=document.createElement("canvas"); const dpr=Math.min(2,window.devicePixelRatio||1); c.width=w*dpr; c.height=h*dpr; c.style.width="100%"; c.style.height="auto"; c.style.display="block"; c.getContext("2d").setTransform(dpr,0,0,dpr,0,0); return c; }
+const io = "IntersectionObserver" in window ? new IntersectionObserver(es=>es.forEach(e=>{ const v=e.target.__v; if(v){ v.visible=e.isIntersecting; v.last=null; } }),{rootMargin:"80px"}) : null;
+function register(v,el){ el.__v=v; v.visible=!io; if(io) io.observe(el); live.add(v); startLoop(); }
+
+function courtPlayer(sc,host,withControls){
+  const sim=buildSim(sc), cv=makeCanvas(CW,CH), ctx=cv.getContext("2d");
+  const wrap=document.createElement("div"); wrap.className="cv";
+  wrap.appendChild(cv);
+  const cap=document.createElement("div"); cap.className="cap"; wrap.appendChild(cap);
+  const v={dur:sc.dur,t:0,playing:true,speed:1,last:null,draw:(t)=>{ ctx.clearRect(0,0,CW,CH); drawScene(ctx,sim,t); }};
+  let ctr=null;
+  if(withControls){
+    ctr=document.createElement("div"); ctr.className="ctl";
+    ctr.innerHTML=`<button class="pp" aria-label="Play or pause">❚❚</button><input type="range" min="0" max="1000" value="0" aria-label="Scrub"><button class="sp">1×</button>`;
+    const [pp,rg,sp]=ctr.children;
+    pp.onclick=()=>{ v.playing=!v.playing; v.last=null; pp.textContent=v.playing?"❚❚":"▶"; };
+    rg.oninput=()=>{ v.t=rg.value/1000; v.playing=false; pp.textContent="▶"; v.draw(v.t); };
+    sp.onclick=()=>{ v.speed=v.speed===1?0.5:v.speed===0.5?0.25:1; sp.textContent=(v.speed===1?"1":v.speed===0.5?"½":"¼")+"×"; };
+    v.onTick=(t)=>{ if(v.playing) rg.value=Math.round(t*1000); };
+    wrap.appendChild(ctr);
+  }
+  const caps=sc.caps||[];
+  const prevTick=v.onTick;
+  v.onTick=(t)=>{ if(prevTick) prevTick(t); const c=caps.find(c=>t>=c[0]&&t<=c[1]); const txt=c?c[2]:""; if(cap.textContent!==txt) cap.textContent=txt; };
+  cv.onclick=()=>{ v.playing=!v.playing; v.last=null; if(ctr) ctr.children[0].textContent=v.playing?"❚❚":"▶"; };
+  host.appendChild(wrap); register(v,wrap); v.draw(0);
+  return v;
+}
+function exPlayer(ex,host){
+  const W=170,H=150, cv=makeCanvas(W,H), ctx=cv.getContext("2d");
+  const look={skin:SKIN[(ex.name.length)%SKIN.length],hair:HAIR[ex.name.length%HAIR.length]};
+  const v={dur:ex.dur,t:Math.random(),playing:true,speed:1,last:null,draw:(t)=>{
+    ctx.clearRect(0,0,W,H); const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,"#eaf6ff"); g.addColorStop(1,"#f6fbf2"); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle="#cfe3c6"; ctx.fillRect(0,H-18,W,18); ctx.fillStyle="#b6d3a9"; ctx.fillRect(0,H-18,W,2);
+    ctx.save(); ctx.translate(W/2-6,H-18); ctx.scale(1.12,1.12);
+    const pose=poseAt(ex.frames,t);
+    drawSide(ctx,pose,look,ex.props);
+    if(ex.paddle){ const S=[pose.hip[0]+Math.sin(pose.lean*Math.PI/180)*30,pose.hip[1]-Math.cos(pose.lean*Math.PI/180)*30]; const E=ik(S[0],S[1],pose.rh[0],pose.rh[1],17,16,1); paddle(ctx,E[0],E[1],E[2],E[3],1.2,"#ff7a59"); }
+    ctx.restore();
+    if(ex.hold){ // 30 s hold ring
+      const sec=(performance.now()/1000)%30, a=sec/30;
+      ctx.lineWidth=4; ctx.strokeStyle="#e2e8dc"; ctx.beginPath(); ctx.arc(W-20,20,13,0,7); ctx.stroke();
+      ctx.strokeStyle="#1f8a4c"; ctx.beginPath(); ctx.arc(W-20,20,13,-Math.PI/2,-Math.PI/2+a*Math.PI*2); ctx.stroke();
+      ctx.fillStyle="#15231b"; ctx.font="800 10px system-ui"; ctx.textAlign="center"; ctx.fillText(Math.ceil(30-sec)+"s",W-20,23.5);
+    }
+  }};
+  cv.onclick=()=>{ v.playing=!v.playing; v.last=null; };
+  host.appendChild(cv); register(v,cv); v.draw(v.t);
+}
+
+/* ===================== MOUNT ===================== */
+function tipsList(t){ return `<ul class="tl">${t.map(x=>`<li>${x}</li>`).join("")}</ul>`; }
 function mount(){
   const dp=document.getElementById("playbook"), dr=document.getElementById("drills"), wu=document.getElementById("warmup"), st=document.getElementById("stretches");
   if(dp){
-    const nav = `<div class="choices hs" id="pbNav">${DOUBLES.map((s,i)=>`<button data-i="${i}" class="${i===0?"on":""}">${s.title.split(" · ")[1]}</button>`).join("")}</div>`;
-    dp.innerHTML = nav + `<div id="pbView">${sceneCard(DOUBLES[0])}</div>
-      <div class="btns" style="margin-top:8px;justify-content:space-between"><button class="b-ghost" id="pbPrev">‹ Prev</button><span class="small muted" id="pbPos">1 / ${DOUBLES.length}</span><button class="b-lime" id="pbNext">Next ›</button></div>`;
-    let cur=0;
-    const show=(i)=>{ cur=(i+DOUBLES.length)%DOUBLES.length; document.getElementById("pbView").innerHTML=sceneCard(DOUBLES[cur]);
+    dp.innerHTML=`<div class="choices hs" id="pbNav">${DOUBLES.map((s,i)=>`<button data-i="${i}" class="${i===0?"on":""}">${s.title.split(" · ")[1]}</button>`).join("")}</div>
+      <div id="pbView"></div>
+      <div class="btns" style="margin-top:8px;justify-content:space-between"><button class="b-ghost" id="pbPrev">‹ Prev</button><span class="small muted" id="pbPos"></span><button class="b-lime" id="pbNext">Next ›</button></div>`;
+    let cur=0, curV=null;
+    const show=(i)=>{ cur=(i+DOUBLES.length)%DOUBLES.length; const s=DOUBLES[cur], view=document.getElementById("pbView");
+      if(curV) live.delete(curV);
+      view.innerHTML=`<div class="pb-h" style="margin-top:8px"><b>${s.title}</b></div><div class="stage"></div><div class="small muted" style="margin:6px 2px">${s.why||""}</div>${tipsList(s.tips)}`;
+      curV=courtPlayer(s,view.querySelector(".stage"),true);
       document.querySelectorAll("#pbNav button").forEach(b=>b.classList.toggle("on",+b.dataset.i===cur));
       document.getElementById("pbPos").textContent=`${cur+1} / ${DOUBLES.length}`;
-      const btn=document.querySelector(`#pbNav button[data-i="${cur}"]`); if(btn) btn.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"}); };
+      const btn=document.querySelector(`#pbNav button[data-i="${cur}"]`); if(btn&&btn.scrollIntoView) btn.scrollIntoView({block:"nearest",inline:"center"}); };
     dp.querySelectorAll("#pbNav button").forEach(b=>b.onclick=()=>show(+b.dataset.i));
     document.getElementById("pbPrev").onclick=()=>show(cur-1);
     document.getElementById("pbNext").onclick=()=>show(cur+1);
+    show(0);
   }
-  if(wu) wu.innerHTML = `<div class="figs">${WARMUP.map(w=>`<div class="figc">${w.svg}<b>${w.name}</b><span class="chip">${w.reps}</span><span class="small muted">${w.tip}</span></div>`).join("")}</div>`;
-  if(st) st.innerHTML = `<div class="figs">${STRETCH.map(s=>`<div class="figc"><div style="position:relative">${figure({lean:s.lean,legA:s.legA,legB:s.legB,armA:s.armA,armB:s.armB,body:s.body||[[0,0],[0,-1.5],[0,0]],dur:4})}<div class="ringwrap">${holdRing(30)}</div></div><b>${s.name}</b><span class="chip">Hold 30 s each side</span><span class="small muted">${s.tip}</span></div>`).join("")}</div>`;
-  if(dr) dr.innerHTML = DRILLS.map(d=>sceneCard(d,true)).join("");
-
-  // Pause animations that are off-screen (saves battery)
-  if("IntersectionObserver" in window){
-    const io=new IntersectionObserver(es=>es.forEach(e=>{ const s=e.target; try{ e.isIntersecting? s.unpauseAnimations(): s.pauseAnimations(); }catch(_){} }),{rootMargin:"100px"});
-    const watch=()=>document.querySelectorAll("svg.anim,svg.fig").forEach(s=>{ if(!s.__w){ s.__w=1; io.observe(s);} });
-    watch(); new MutationObserver(watch).observe(document.body,{childList:true,subtree:true});
-  }
+  const exGrid=(host,list,hold)=>{ host.innerHTML=`<div class="figs"></div>`; const g=host.firstChild;
+    list.forEach(ex=>{ const c=document.createElement("div"); c.className="figc"; const s=document.createElement("div"); s.className="figv"; c.appendChild(s);
+      c.insertAdjacentHTML("beforeend",`<b>${ex.name}</b><span class="chip">${hold?"Hold 30 s each side":ex.reps}</span><span class="small muted">${ex.tip}</span>`);
+      g.appendChild(c); exPlayer(ex,s); }); };
+  if(wu) exGrid(wu,EX_PRE,false);
+  if(st) exGrid(st,EX_POST,true);
+  if(dr){ dr.innerHTML=""; DRILLS.forEach(d=>{ const box=document.createElement("div"); box.className="pb";
+    box.innerHTML=`<div class="pb-h"><b>${d.title}</b></div><div class="stage"></div>${tipsList(d.tips)}`; dr.appendChild(box); courtPlayer(d,box.querySelector(".stage"),false); }); }
 }
+window.PBAnim={drawScene,buildSim,EX_PRE,EX_POST};
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",mount); else mount();
 })();
