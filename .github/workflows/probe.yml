@@ -1,0 +1,11 @@
+name: Form probe
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -sL -o f.html -w "final=%{url_effective} code=%{http_code}\n" "https://docs.google.com/forms/d/1H294byOYQvswx4FFjGgfGSHfqkoNenwBsvA0ZijFYtk/viewform"
+          grep -o 'FB_PUBLIC_LOAD_DATA_ = .\{0,900\}' f.html | head -c 900; echo
+          grep -o 'e/1FAIpQL[A-Za-z0-9_-]*' f.html | sort -u | head; grep -o 'name="fbzx" value="[-0-9]*"' f.html | head -1
+          grep -o '<title>[^<]*' f.html
