@@ -4,6 +4,4 @@ jobs:
   p:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - run: python tests/form_probe.py
-      - run: curl -s "https://docs.google.com/forms/d/e/1FAIpQLSc1bKNpPpMOj_-BuegPi8roZtYkzeQ1mKqECW67-KBP95np5A/viewform" | grep -o 'FB_PUBLIC_LOAD_DATA_ = .*;</script>' | head -c 3000
+      - run: curl -sL "https://docs.google.com/spreadsheets/d/1xfva8dh5D28OL8IP_Uu-yRty5ZulRHMjQ4Q8utnqL04/gviz/tq?tqx=out:csv&sheet=Form%20Responses%201" | tail -12
