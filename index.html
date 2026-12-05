@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pickleball 8–9 PM · The Court House</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{--bg:#f6f7f4;--card:#fff;--ink:#1d2320;--muted:#6b736e;--line:#e3e6e1;
+        --yes:#1f8a4c;--yes-bg:#e5f4ea;--no:#b23a3a;--no-bg:#f8e7e5;--wait:#9a6b00;--wait-bg:#fbf1d9;--acc:#2456a6}
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  main{max-width:520px;margin:0 auto;padding:16px 14px 60px}
+  h1{font-size:20px;margin:4px 0 2px}
+  .sub{color:var(--muted);font-size:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px}
+  .counts{display:flex;gap:8px;margin-top:10px}
+  .pill{flex:1;text-align:center;border-radius:10px;padding:8px 4px;font-weight:600}
+  .pill b{display:block;font-size:22px}
+  .p-yes{background:var(--yes-bg);color:var(--yes)} .p-no{background:var(--no-bg);color:var(--no)} .p-na{background:#eef0ee;color:var(--muted)}
+  .row{display:flex;align-items:center;gap:10px;padding:10px 4px;border-top:1px solid var(--line)}
+  .row:first-child{border-top:0}
+  .name{flex:1;font-weight:600}
+  .tag{font-size:13px;font-weight:600;border-radius:8px;padding:4px 8px;white-space:nowrap}
+  .t-in{background:var(--yes-bg);color:var(--yes)} .t-out{background:var(--no-bg);color:var(--no)}
+  .t-wait{background:var(--wait-bg);color:var(--wait)} .t-na{background:#eef0ee;color:var(--muted)}
+  .me{background:#f0f5ff;border-radius:10px}
+  .btns{display:flex;gap:6px}
+  button{font:inherit;border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}
+  .b-yes{background:var(--yes);color:#fff} .b-no{background:var(--no);color:#fff}
+  .b-ghost{background:#eef0ee;color:var(--ink)}
+  button[disabled]{opacity:.35}
+  .pick{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+  .pick button{background:#eef0ee;padding:14px 6px}
+  .banner{border-radius:10px;padding:10px 12px;font-weight:600;margin-top:10px}
+  .ok{background:var(--yes-bg);color:var(--yes)} .warn{background:var(--wait-bg);color:var(--wait)} .bad{background:var(--no-bg);color:var(--no)}
+  pre{white-space:pre-wrap;background:#f3f4f2;border-radius:10px;padding:10px;font:14px/1.45 ui-monospace,Menlo,monospace;margin:10px 0 8px}
+  .small{font-size:13px;color:var(--muted)}
+  h2{font-size:16px;margin:0 0 6px}
+  .plan div{padding:3px 0}
+  a{color:var(--acc)}
+</style>
+</head>
+<body>
+<main>
+  <h1>🏓 Pickleball · 8–9 PM</h1>
+  <div class="sub">The Court House, Windsong Ranch · <span id="gameday">…</span></div>
+
+  <div id="whoami" class="card" hidden>
+    <h2>Who are you?</h2>
+    <div class="small">Tap your name once. This phone will then vote only for you.</div>
+    <div class="pick" id="pick"></div>
+  </div>
+
+  <div class="card">
+    <div class="counts">
+      <div class="pill p-yes"><b id="cYes">–</b>In</div>
+      <div class="pill p-no"><b id="cNo">–</b>Out</div>
+      <div class="pill p-na"><b id="cNa">–</b>No reply</div>
+    </div>
+    <div id="status"></div>
+    <div id="list" style="margin-top:8px"></div>
+    <div class="small" id="updated" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card plan">
+    <h2 id="planTitle">Court plan</h2>
+    <div id="plan"></div>
+    <pre id="wa"></pre>
+    <div class="btns">
+      <button class="b-ghost" id="copy">Copy message</button>
+      <a id="waLink" class="b-ghost" style="text-decoration:none;padding:10px 14px;border-radius:10px;background:#eef0ee;font-weight:700" target="_blank" rel="noopener">Open WhatsApp</a>
+    </div>
+  </div>
+
+  <div class="small" style="margin-top:14px">Votes count for the next game night (Mon–Fri, until 9 PM CT). Final tally locks at 6:12 PM CT; changes after that are listed separately.</div>
+</main>
+
+<script>
+const CFG = {
+  roster: ["Raj","Ravi","Sundeep","Gopi","Malli","Tarun","Srini","Prashant","Abhi","Altaf","Sai","Bhuvan"],
+  rotation: [["Raj","Ravi"],["Sundeep","Gopi"],["Malli","Tarun"],["Srini","Prashant"],["Abhi","Altaf"],["Sai","Bhuvan"]],
+  rotationStart: [2026,12,7],            // Monday of the Raj + Ravi week
+  formAction: "https://docs.google.com/forms/d/e/1FAIpQLSc1bKNpPpMOj_-BuegPi8roZtYkzeQ1mKqECW67-KBP95np5A/formResponse",
+  entry: { name:"entry.1148040249", playing:"entry.65543581", canBook:"entry.1881192809" },
+  extra: { fvv:"1", pageHistory:"0", fbzx:"6989872549407912536" },
+  YES:"Yes — I am in", NO:"Out — cannot play",
+  sheetId: "1OltHpBgorBbr6NvIF0bahuhddxkFh8mbb5EUo08Qqto",
+  responsesSheet: "Form Responses 1",   // tab created when the Form is linked to this Sheet
+  liveFrom: [2026,12,6],                // ignore test votes from before this date (CT)
+  tz: "America/Chicago",
+  maxPlayers: 8, perCourt: 4, lockHM: [18,12], endHM:[21,0],
+  refreshMs: 10000
+};
+const Q = new URLSearchParams(location.search);
+const TEST = Q.has("test");
+if (Q.get("sheet")) CFG.responsesSheet = Q.get("sheet");
+if (Q.has("reset")) { try{localStorage.removeItem("pb_me")}catch(e){} }
+
+/* ---------- time helpers (all in CT wall-clock) ---------- */
+const DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function nowCT(){
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:CFG.tz,year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric",second:"numeric",hourCycle:"h23"})
+    .formatToParts(new Date()).map(x=>[x.type,x.value]));
+  return wall(+p.year,+p.month,+p.day,+p.hour,+p.minute,+p.second);
+}
+// wall-clock value encoded as a UTC Date so arithmetic is DST-free
+function wall(y,m,d,h=0,mi=0,s=0){ return new Date(Date.UTC(y,m-1,d,h,mi,s)); }
+function dayOnly(t){ return wall(t.getUTCFullYear(),t.getUTCMonth()+1,t.getUTCDate()); }
+function addDays(t,n){ return new Date(t.getTime()+n*864e5); }
+function at(t,hm){ return new Date(dayOnly(t).getTime()+(hm[0]*60+hm[1])*6e4); }
+function gameDayFor(t){
+  let d = dayOnly(t), wd = d.getUTCDay();
+  if (wd>=1 && wd<=5 && t < at(t,CFG.endHM)) return d;
+  do { d = addDays(d,1); wd = d.getUTCDay(); } while (wd===0 || wd===6);
+  return d;
+}
+function fmtDay(d){ return `${DOW[d.getUTCDay()]} ${MON[d.getUTCMonth()]} ${d.getUTCDate()}`; }
+function fmtTime(t){ let h=t.getUTCHours(),m=t.getUTCMinutes(); const ap=h>=12?"PM":"AM"; h=h%12||12; return `${h}:${String(m).padStart(2,"0")} ${ap}`; }
+function sameDay(a,b){ return a.getTime()===b.getTime(); }
+
+/* ---------- state ---------- */
+let rows = [];          // {t:Date(CT wall), name, yes:bool}
+let pending = null;     // optimistic local vote {name, yes, t}
+let lastOk = null, lastErr = null;
+let me = null; try{ me = localStorage.getItem("pb_me"); }catch(e){}
+
+/* ---------- read: Google Sheet via JSONP (no login) ---------- */
+let cbN = 0;
+function load(){
+  const cb = "pbcb" + (++cbN);
+  const s = document.createElement("script");
+  const timer = setTimeout(()=>{ cleanup(); lastErr="timeout"; render(); }, 9000);
+  function cleanup(){ clearTimeout(timer); delete window[cb]; s.remove(); }
+  window[cb] = (resp)=>{ cleanup();
+    if (resp && resp.status==="ok"){ rows = parseTable(resp.table); lastOk = new Date(); lastErr=null; }
+    else lastErr = (resp && resp.errors && resp.errors[0] && resp.errors[0].detailed_message) || "read error";
+    render(); };
+  s.onerror = ()=>{ cleanup(); lastErr="network"; render(); };
+  s.src = `https://docs.google.com/spreadsheets/d/${CFG.sheetId}/gviz/tq?tqx=out:json;responseHandler:${cb}&headers=1&sheet=${encodeURIComponent(CFG.responsesSheet)}&_=${Date.now()}`;
+  document.head.appendChild(s);
+}
+function parseTable(tb){
+  const out = [];
+  const roster = new Set(CFG.roster.map(n=>n.toLowerCase()));
+  let tCol=-1,nCol=-1,pCol=-1;
+  tb.cols.forEach((c,i)=>{ if (tCol<0 && (c.type==="datetime"||c.type==="date"||/timestamp/i.test(c.label))) tCol=i; });
+  for (const r of tb.rows){
+    const v = (r.c||[]).map(c=>c? c.v : null);
+    if (nCol<0) v.forEach((x,i)=>{ if (typeof x==="string" && roster.has(x.trim().toLowerCase())) nCol=i; });
+    if (pCol<0) v.forEach((x,i)=>{ if (typeof x==="string" && /^(yes|out)\b/i.test(x.trim()) && i!==nCol) pCol=i; });
+  }
+  if (tCol<0) tCol=0;
+  for (const r of tb.rows){
+    const c = r.c||[];
+    const tv = c[tCol] && c[tCol].v, nv = c[nCol] && c[nCol].v, pv = c[pCol] && c[pCol].v;
+    if (!tv || !nv || !pv) continue;
+    const m = /Date\((\d+),(\d+),(\d+)(?:,(\d+),(\d+),(\d+))?/.exec(tv); if (!m) continue;
+    const t = wall(+m[1],+m[2]+1,+m[3],+(m[4]||0),+(m[5]||0),+(m[6]||0));
+    const name = CFG.roster.find(n=>n.toLowerCase()===String(nv).trim().toLowerCase()); if (!name) continue;
+    out.push({ t, name, yes: /^yes/i.test(String(pv).trim()) });
+  }
+  out.sort((a,b)=>a.t-b.t);
+  return out;
+}
+
+/* ---------- write: Google Form (no login) ---------- */
+async function vote(yes){
+  if (!me) return;
+  pending = { name: me, yes, t: nowCT() };
+  render();
+  const body = new URLSearchParams();
+  body.set(CFG.entry.name, me);
+  body.set(CFG.entry.playing, yes ? CFG.YES : CFG.NO);
+  body.set(CFG.entry.canBook, "No");
+  for (const [k,v] of Object.entries(CFG.extra)) body.set(k,v);
+  try { await fetch(CFG.formAction, { method:"POST", mode:"no-cors", body }); }
+  catch(e){ pending.failed = true; }
+  try{ localStorage.setItem("pb_last", JSON.stringify({name:me,yes,at:Date.now()})); }catch(e){}
+  setTimeout(load, 1500); setTimeout(load, 5000);
+  render();
+}
+
+/* ---------- tally ---------- */
+function tally(gd, upTo){
+  const from = TEST ? null : wall(...CFG.liveFrom);
+  const st = {}; // name -> {yes, since}
+  const list = rows.filter(r => sameDay(gameDayFor(r.t), gd) && (!from || r.t >= from) && (!upTo || r.t <= upTo));
+  if (!upTo && pending){
+    if (!pending.local) pending.local = Date.now();
+    const mine = list.filter(r => r.name===pending.name);
+    const seen = mine.length && mine[mine.length-1].yes===pending.yes && mine[mine.length-1].t >= new Date(pending.t.getTime()-600000);
+    if (seen || Date.now()-pending.local > 300000) pending = null;
+    else list.push({ t: pending.t, name: pending.name, yes: pending.yes, pend:true });
+  }
+  list.sort((a,b)=>a.t-b.t);
+  for (const r of list){
+    const cur = st[r.name];
+    if (r.yes){ if (!cur || !cur.yes) st[r.name] = { yes:true, since:r.t, pend:r.pend }; else cur.pend = r.pend; }
+    else st[r.name] = { yes:false, since:r.t, pend:r.pend };
+  }
+  const ins = CFG.roster.filter(n=>st[n]&&st[n].yes).sort((a,b)=>st[a].since-st[b].since);
+  const playing = ins.slice(0, CFG.maxPlayers), wait = ins.slice(CFG.maxPlayers);
+  const outs = CFG.roster.filter(n=>st[n]&&!st[n].yes);
+  const na = CFG.roster.filter(n=>!st[n]);
+  const courts = playing.length >= 2*CFG.perCourt ? 2 : playing.length >= CFG.perCourt ? 1 : 0;
+  // bookers
+  const s = wall(...CFG.rotationStart);
+  const wk = Math.floor((gd - s)/ (7*864e5));
+  const pair = CFG.rotation[((wk % CFG.rotation.length)+CFG.rotation.length)%CFG.rotation.length];
+  const can = n => playing.includes(n);
+  const bookers = [];
+  for (let i=0;i<courts;i++){
+    let b = pair[i];
+    if (!can(b) || bookers.includes(b)){
+      const start = CFG.roster.indexOf(pair[i]);
+      b = null;
+      for (let k=1;k<=CFG.roster.length;k++){ const c = CFG.roster[(start+k)%CFG.roster.length]; if (can(c) && !bookers.includes(c) && !(c===pair[1-i] && i===0 && courts===2 && can(pair[1]))){ b=c; break; } }
+    }
+    bookers.push(b);
+  }
+  return { st, ins, playing, wait, outs, na, courts, pair, bookers };
+}
+
+/* ---------- render ---------- */
+const $ = id => document.getElementById(id);
+function esc(s){ return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function render(){
+  const now = nowCT(), gd = gameDayFor(now);
+  const lockT = at(gd, CFG.lockHM), locked = now >= lockT;
+  const wd = gd.getUTCDay(), league = (wd===3||wd===4);
+  $("gameday").textContent = fmtDay(gd) + (TEST ? " · TEST MODE" : "");
+
+  // who am I
+  $("whoami").hidden = !!me;
+  if (!me){
+    $("pick").innerHTML = "";
+    CFG.roster.forEach(n=>{ const b=document.createElement("button"); b.textContent=n;
+      b.onclick=()=>{ if (confirm(`This phone votes as ${n}. You can't change this later. OK?`)){ me=n; try{localStorage.setItem("pb_me",n)}catch(e){} render(); } };
+      $("pick").appendChild(b); });
+  }
+
+  const live = tally(gd, null);
+  const T = locked ? tally(gd, lockT) : live;
+
+  $("cYes").textContent = live.ins.length; $("cNo").textContent = live.outs.length; $("cNa").textContent = live.na.length;
+  let banner = "";
+  if (live.ins.length >= CFG.maxPlayers) banner = `<div class="banner ok">Full house — 8 in${live.wait.length? ` · ${live.wait.length} on waitlist`:""}</div>`;
+  else if (live.ins.length >= CFG.perCourt) banner = `<div class="banner warn">${live.ins.length} in · ${CFG.maxPlayers-live.ins.length} more for 2 courts</div>`;
+  else banner = `<div class="banner warn">${live.ins.length} in · need ${CFG.perCourt-live.ins.length} more for a court</div>`;
+  if (lastErr && !lastOk) banner += `<div class="banner bad">Live tally not connected (${esc(lastErr)}). Votes are still being sent.</div>`;
+  $("status").innerHTML = banner;
+
+  const L = $("list"); L.innerHTML = "";
+  for (const n of CFG.roster){
+    const s = live.st[n];
+    let tag = '<span class="tag t-na">No reply</span>';
+    if (s && s.yes){ const w = live.wait.indexOf(n); tag = w>=0 ? `<span class="tag t-wait">Waitlist #${w+1}</span>` : `<span class="tag t-in">In #${live.playing.indexOf(n)+1}</span>`; }
+    else if (s) tag = '<span class="tag t-out">Out</span>';
+    if (s && s.pend) tag += ' <span class="small">sending…</span>';
+    const row = document.createElement("div"); row.className = "row" + (n===me?" me":"");
+    row.innerHTML = `<div class="name">${esc(n)}${n===me?" (you)":""}</div><div>${tag}</div>`;
+    if (n===me){
+      const bx = document.createElement("div"); bx.className="btns";
+      const y = document.createElement("button"); y.className="b-yes"; y.textContent="Yes"; y.disabled = !!(s&&s.yes); y.onclick=()=>vote(true);
+      const o = document.createElement("button"); o.className="b-no"; o.textContent="No"; o.disabled = !!(s&&!s.yes); o.onclick=()=>vote(false);
+      bx.append(y,o); row.appendChild(bx);
+    }
+    L.appendChild(row);
+  }
+  $("updated").textContent = lastOk ? `Live · updated ${lastOk.toLocaleTimeString([], {hour:"numeric",minute:"2-digit",second:"2-digit"})} · refreshes every 10 s` : "Connecting…";
+
+  // plan
+  $("planTitle").textContent = locked ? `Final tally · locked 6:12 PM CT` : `Plan so far · final at 6:12 PM CT`;
+  const slots = ["8:00–8:30","8:30–9:00"];
+  let p = [];
+  if (T.courts===0) p.push(`<div><b>No game yet</b> — need ${CFG.perCourt} players for a court.</div>`);
+  else T.bookers.forEach((b,i)=>{
+    p.push(`<div><b>Court ${i+1}</b> (book one of courts 6–9): <b>${esc(b||"no booker available")}</b> books ${slots.join(" + ")}</div>`);
+  });
+  p.push(`<div class="small">This week's bookers: ${esc(T.pair[0])} (court 1) + ${esc(T.pair[1])} (court 2). If a booker is out, next in roster covers.</div>`);
+  p.push(`<div class="small">${league ? "Wed/Thu: league has courts 1–5 from 6:30–10 PM. Reserve 6–9 only — no open-play fallback." : "Mon/Tue/Fri: reserve courts 6–9; courts 1–5 are open play as fallback."}</div>`);
+  if (locked){
+    const late = CFG.roster.filter(n=>{ const a=T.st[n], b=live.st[n]; return (a?a.yes:null)!==(b?b.yes:null); });
+    if (late.length) p.push(`<div class="banner warn">Changed after 6:12: ${late.map(n=>`${esc(n)} → ${live.st[n]? (live.st[n].yes?"In":"Out"):"—"}`).join(", ")}</div>`);
+  }
+  $("plan").innerHTML = p.join("");
+
+  const msg = waMsg(gd, T, league, locked);
+  $("wa").textContent = msg;
+  $("waLink").href = "https://wa.me/?text=" + encodeURIComponent(msg);
+}
+function waMsg(gd, T, league, locked){
+  const L = [];
+  L.push(`🏓 Pickleball ${fmtDay(gd)}, 8–9 PM · The Court House`);
+  L.push(locked ? `Final tally (6:12 PM CT)` : `Tally so far (final at 6:12 PM CT)`);
+  L.push(`✅ In (${T.playing.length}): ${T.playing.join(", ")||"—"}`);
+  if (T.wait.length) L.push(`⏳ Waitlist: ${T.wait.map((n,i)=>`${i+1}. ${n}`).join(", ")}`);
+  L.push(`❌ Out (${T.outs.length}): ${T.outs.join(", ")||"—"}`);
+  L.push(`❔ No reply (${T.na.length}): ${T.na.join(", ")||"—"}`);
+  if (T.courts===0) L.push(`No game yet — need ${CFG.perCourt - T.playing.length} more for a court.`);
+  else {
+    L.push(`Courts needed: ${T.courts}${T.playing.length>=CFG.maxPlayers?" · FULL HOUSE":""}`);
+    T.bookers.forEach((b,i)=>L.push(`Court ${i+1}: ${b||"?"} books 8:00–8:30 + 8:30–9:00 (courts 6–9)`));
+    if (T.courts===1 && T.playing.length>CFG.perCourt) L.push(`${T.playing.length} for one court — rotate in.`);
+  }
+  L.push(league ? "League night: courts 1–5 taken, no open-play fallback." : "Fallback: open play on courts 1–5.");
+  L.push(`Vote: ${location.origin}${location.pathname}`);
+  return L.join("\n");
+}
+$("copy").onclick = async ()=>{ try{ await navigator.clipboard.writeText($("wa").textContent); $("copy").textContent="Copied ✓"; setTimeout(()=>$("copy").textContent="Copy message",1500);}catch(e){ alert("Copy failed — long-press the message to copy."); } };
+
+render(); load();
+setInterval(()=>{ if (!document.hidden) load(); }, CFG.refreshMs);
+document.addEventListener("visibilitychange", ()=>{ if (!document.hidden) load(); });
+setInterval(render, 30000);
+</script>
+</body>
+</html>
