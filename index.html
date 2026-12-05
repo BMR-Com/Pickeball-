@@ -129,6 +129,7 @@
 
   <!-- VOTE -->
   <section id="vote">
+    <div class="card" style="padding:0;overflow:hidden"><div id="rally"></div></div>
     <div id="whoami" class="card" hidden>
       <h2>👋 Who are you?</h2>
       <div class="small muted">Tap your name once. This phone will then vote only for you.</div>
@@ -611,6 +612,6 @@ setInterval(()=>{ if(!document.hidden) load(); },CFG.refreshMs);
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) load(); });
 setInterval(render,30000);
 </script>
-<script src="playbook.js?v=3"></script>
+<script src="playbook.js?v=4"></script>
 </body>
 </html>

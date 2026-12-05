@@ -179,71 +179,89 @@ const TEAM={A:{shirt:"#1f8a4c",shirt2:"#176b3a",shorts:"#22313a",accent:"#d4f25c
 
 function rr(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
 function seg(ctx,x1,y1,x2,y2,w,col){ ctx.strokeStyle=col; ctx.lineWidth=w; ctx.lineCap="round"; ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); }
-function paddle(ctx,ex,ey,hx,hy,s,col){
+function paddle(ctx,ex,ey,hx,hy,s,col,back,faceOnly){
   const a=Math.atan2(hy-ey,hx-ex);
   ctx.save(); ctx.translate(hx,hy); ctx.rotate(a);
-  ctx.fillStyle="#333"; rr(ctx,-1*s,-1.3*s,5*s,2.6*s,1*s); ctx.fill();
-  ctx.fillStyle=col; ctx.strokeStyle="rgba(0,0,0,.35)"; ctx.lineWidth=.8*s;
-  ctx.beginPath(); ctx.ellipse(9*s,0,6*s,4.6*s,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  if(!faceOnly){ ctx.fillStyle="#2b2b2b"; rr(ctx,-1.5*s,-1.4*s,6*s,2.8*s,1.2*s); ctx.fill(); }
+  ctx.fillStyle=col; ctx.strokeStyle="rgba(0,0,0,.45)"; ctx.lineWidth=1*s;
+  ctx.beginPath(); ctx.ellipse(10*s,0,6.2*s,4.8*s,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle="rgba(255,255,255,.25)"; ctx.beginPath(); ctx.ellipse(9*s,-1.4*s,3.5*s,1.6*s,0,0,Math.PI*2); ctx.fill();
   ctx.restore();
 }
-
 /* ---------- FRONT/BACK VIEW PERSON (court scenes) ----------
  pose (units, feet on y=0, up is negative):
- {crouch, shift, lf:[x,lift], rf:[x,lift], lh:[x,y], rh:[x,y]}  */
+ {crouch, shift, bob, lf:[x,lift], rf:[x,lift], lh:[x,y], rh:[x,y]}  (rh = paddle hand, in screen coords) */
+function limbO(ctx,x1,y1,x2,y2,w,col){ seg(ctx,x1,y1,x2,y2,w+1.6,"rgba(40,25,15,.35)"); seg(ctx,x1,y1,x2,y2,w,col); }
 function drawFront(ctx,X,Y,s,pose,look,back,label){
-  const T=TEAM[look.team];
+  const T=TEAM[look.team], skin=look.skin, skinD=shade(skin);
   ctx.save(); ctx.translate(X,Y); ctx.scale(s,s);
-  // shadow
-  ctx.fillStyle="rgba(0,0,0,.22)"; ctx.beginPath(); ctx.ellipse(0,0,15,4,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle="rgba(0,0,0,.22)"; ctx.beginPath(); ctx.ellipse(0,0,16,4.2,0,0,Math.PI*2); ctx.fill();
   const c=pose.crouch||0, sh=pose.shift||0, bob=pose.bob||0;
-  const hipY=-35+c*6+bob, shY=hipY-23, hx=sh*0.5;
-  const hipL=[hx-5,hipY], hipR=[hx+5,hipY];
+  const hipY=-38+c*6+bob, shY=hipY-25, hx=sh*0.5;
+  const hipL=[hx-5.5,hipY], hipR=[hx+5.5,hipY];
   const fL=[pose.lf[0],-pose.lf[1]], fR=[pose.rf[0],-pose.rf[1]];
-  const kL=ik(hipL[0],hipL[1],fL[0],fL[1],18,18,1), kR=ik(hipR[0],hipR[1],fR[0],fR[1],18,18,-1);
-  // legs
+  const kL=ik(hipL[0],hipL[1],fL[0],fL[1],19.5,19.5,1), kR=ik(hipR[0],hipR[1],fR[0],fR[1],19.5,19.5,-1);
+  // ---- legs ----
   for(const [h,k] of [[hipL,kL],[hipR,kR]]){
-    seg(ctx,h[0],h[1],k[0],k[1],7.5,look.skin); seg(ctx,k[0],k[1],k[2],k[3],6.5,look.skin);
-    ctx.fillStyle="#f4f4f4"; ctx.strokeStyle="#9aa"; ctx.lineWidth=1; rr(ctx,k[2]-4.5,k[3]-3,9,5,2.5); ctx.fill(); ctx.stroke();
-    ctx.fillStyle="#fff"; rr(ctx,k[2]-3,k[3]-6.5,6,4,1.5); ctx.fill(); // socks
+    limbO(ctx,h[0],h[1],k[0],k[1],8,skin); limbO(ctx,k[0],k[1],k[2],k[3]-2,6.6,skin);
+    seg(ctx,k[0]+1.2,k[1]+2,k[2]+1,k[3]-4,2,skinD); // calf shading
+    ctx.fillStyle="#fff"; rr(ctx,k[2]-3.3,k[3]-7,6.6,4.5,1.6); ctx.fill();          // sock
+    ctx.fillStyle="#f7f7f7"; ctx.strokeStyle="#7d8a86"; ctx.lineWidth=.9; rr(ctx,k[2]-5,k[3]-3.6,10,5.4,2.6); ctx.fill(); ctx.stroke(); // shoe
+    ctx.fillStyle=T.accent; ctx.fillRect(k[2]-5,k[3]+0.4,10,1.2);                    // sole stripe
   }
-  // shorts
-  ctx.fillStyle=T.shorts; ctx.beginPath(); ctx.moveTo(hx-11,hipY-4); ctx.lineTo(hx+11,hipY-4);
-  ctx.lineTo((hipR[0]+kR[0])/2+5,(hipR[1]+kR[1])/2); ctx.lineTo(hx+1,hipY+5); ctx.lineTo(hx-1,hipY+5);
-  ctx.lineTo((hipL[0]+kL[0])/2-5,(hipL[1]+kL[1])/2); ctx.closePath(); ctx.fill();
-  // torso (shirt)
-  const sL=[sh-11,shY+2], sR=[sh+11,shY+2];
-  ctx.fillStyle=T.shirt; ctx.beginPath(); ctx.moveTo(sL[0]-2,shY); ctx.quadraticCurveTo(sh,shY-3,sR[0]+2,shY);
-  ctx.lineTo(hx+11,hipY-2); ctx.lineTo(hx-11,hipY-2); ctx.closePath(); ctx.fill();
-  ctx.fillStyle=T.accent; ctx.fillRect(hx-11,hipY-5,22,2.2);
-  if(back){ ctx.fillStyle="rgba(255,255,255,.9)"; ctx.font="bold 9px system-ui"; ctx.textAlign="center"; ctx.fillText(label||"",sh*0.75+hx*0.25,shY+13); }
-  else { ctx.strokeStyle=T.shirt2; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(sh-4,shY-1); ctx.lineTo(sh,shY+4); ctx.lineTo(sh+4,shY-1); ctx.stroke(); }
-  // arms
+  // ---- shorts ----
+  ctx.fillStyle=T.shorts; ctx.beginPath(); ctx.moveTo(hx-11.5,hipY-5); ctx.lineTo(hx+11.5,hipY-5);
+  ctx.lineTo((hipR[0]+kR[0])/2+5.5,(hipR[1]+kR[1])/2+1); ctx.lineTo((hipR[0]+kR[0])/2-3,(hipR[1]+kR[1])/2+2); ctx.lineTo(hx,hipY+4);
+  ctx.lineTo((hipL[0]+kL[0])/2+3,(hipL[1]+kL[1])/2+2); ctx.lineTo((hipL[0]+kL[0])/2-5.5,(hipL[1]+kL[1])/2+1); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle="rgba(255,255,255,.18)"; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(hx,hipY-4); ctx.lineTo(hx,hipY+3); ctx.stroke();
+  // ---- arms ----
+  const sL=[sh-10.5,shY+2.5], sR=[sh+10.5,shY+2.5];
+  // arms reaching toward/away from the camera are foreshortened (no depth in 2D)
+  const fk=(S,Hd)=>clamp(Math.hypot(Hd[0]-S[0],Hd[1]-S[1])*1.25/26,0.5,1);
+  const kl=fk(sL,pose.lh), kr=fk(sR,pose.rh);
+  const eL=ik(sL[0],sL[1],pose.lh[0],pose.lh[1],13.5*kl,12.5*kl,1), eR=ik(sR[0],sR[1],pose.rh[0],pose.rh[1],13.5*kr,12.5*kr,-1);
   const pR=look.paddleRight;
-  const eL=ik(sL[0],sL[1],pose.lh[0],pose.lh[1],13,12,-1), eR=ik(sR[0],sR[1],pose.rh[0],pose.rh[1],13,12,1);
-  for(const [S,E] of [[sL,eL],[sR,eR]]){
-    seg(ctx,S[0],S[1],E[0],E[1],6,T.shirt); seg(ctx,S[0],S[1],E[0],E[1],5,look.skin);
-    ctx.fillStyle=T.shirt; ctx.beginPath(); ctx.arc(S[0],S[1]+1,3.6,0,Math.PI*2); ctx.fill();
-    seg(ctx,E[0],E[1],E[2],E[3],4.5,look.skin);
-  }
-  const PH=pR?eR:eL; paddle(ctx,PH[0],PH[1],PH[2],PH[3],1,look.paddle);
-  // neck + head
-  seg(ctx,sh,shY,sh,shY-4,4,look.skin);
-  const hy=shY-11;
-  ctx.fillStyle=look.skin; ctx.beginPath(); ctx.arc(sh,hy,7.5,0,Math.PI*2); ctx.fill();
+  // From behind (team A), anything held in front of the chest is hidden by the body:
+  // draw forearm/hand/paddle BEFORE the torso when inside the torso outline, upper arms after.
+  const inBox=(x,y)=> Math.abs(x-sh)<12 && y>shY-1 && y<hipY+3;
+  const arms=[[sL,eL,!pR],[sR,eR,pR]];
+  const padHead=(E)=>{ const d=Math.hypot(E[2]-E[0],E[3]-E[1])||1; return [E[2]+(E[2]-E[0])/d*10,E[3]+(E[3]-E[1])/d*10]; };
+  function fore(E,isP){ limbO(ctx,E[0],E[1],E[2],E[3],5,skin); ctx.fillStyle=skin; ctx.beginPath(); ctx.arc(E[2],E[3],2.9,0,7); ctx.fill(); }
+  function upper(S,E){ limbO(ctx,S[0],S[1],E[0],E[1],6,skin);
+    const ang=Math.atan2(E[1]-S[1],E[0]-S[0]); ctx.save(); ctx.translate(S[0],S[1]); ctx.rotate(ang); ctx.fillStyle=T.shirt; rr(ctx,-3,-4.4,9,8.8,3.5); ctx.fill(); ctx.restore(); }
+  if(back){ for(const [S,E,isP] of arms){ if(isP){ const ph=padHead(E); if(inBox(ph[0],ph[1])) paddle(ctx,E[0],E[1],E[2],E[3],1,look.paddle); }
+      if(inBox(E[2],E[3])) fore(E,isP); } }
+  // ---- torso ----
+  const tg=ctx.createLinearGradient(sh-12,0,sh+12,0); tg.addColorStop(0,T.shirt2); tg.addColorStop(.45,T.shirt); tg.addColorStop(1,T.shirt2);
+  ctx.fillStyle=tg; ctx.beginPath(); ctx.moveTo(sL[0]-1.5,shY+1); ctx.quadraticCurveTo(sh,shY-3.5,sR[0]+1.5,shY+1);
+  ctx.quadraticCurveTo(sR[0]+2,shY+12,hx+10.5,hipY-3); ctx.lineTo(hx-10.5,hipY-3); ctx.quadraticCurveTo(sL[0]-2,shY+12,sL[0]-1.5,shY+1); ctx.closePath(); ctx.fill();
+  ctx.fillStyle=T.accent; ctx.fillRect(hx-10.5,hipY-6,21,2.2);
+  if(back){ ctx.fillStyle="rgba(255,255,255,.92)"; ctx.font="800 9px system-ui"; ctx.textAlign="center"; ctx.fillText(label||"",sh*0.7+hx*0.3,shY+14);
+    ctx.strokeStyle="rgba(0,0,0,.15)"; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(sh,shY+2); ctx.lineTo(sh*0.6+hx*0.4,hipY-7); ctx.stroke(); }
+  else { ctx.fillStyle=T.shirt2; ctx.beginPath(); ctx.moveTo(sh-4.5,shY-1); ctx.lineTo(sh,shY+4.5); ctx.lineTo(sh+4.5,shY-1); ctx.closePath(); ctx.fill();
+    ctx.fillStyle="rgba(255,255,255,.85)"; ctx.font="800 6px system-ui"; ctx.textAlign="center"; ctx.fillText(label||"",sh+5,shY+10); }
+  if(back){ for(const [S,E,isP] of arms){ upper(S,E); if(!inBox(E[2],E[3])) fore(E,isP);
+      if(isP){ const ph=padHead(E); if(!inBox(ph[0],ph[1])) paddle(ctx,E[0],E[1],E[2],E[3],1,look.paddle); } } }
+  else { for(const [S,E,isP] of arms){ upper(S,E); fore(E,isP); if(isP) paddle(ctx,E[0],E[1],E[2],E[3],1,look.paddle); } }
+  // ---- neck + head ----
+  limbO(ctx,sh,shY-1,sh,shY-5,4.6,skin);
+  const hy=shY-12.5;
+  ctx.fillStyle=skin; ctx.beginPath(); ctx.ellipse(sh-7.4,hy+1,1.6,2.4,0,0,7); ctx.ellipse(sh+7.4,hy+1,1.6,2.4,0,0,7); ctx.fill(); // ears
+  ctx.fillStyle=skin; ctx.beginPath(); ctx.ellipse(sh,hy,7.3,8.3,0,0,Math.PI*2); ctx.fill();
   ctx.fillStyle=look.hair;
-  if(back){ ctx.beginPath(); ctx.arc(sh,hy-0.5,7.8,0,Math.PI*2); ctx.fill(); }
-  else { ctx.beginPath(); ctx.arc(sh,hy-1.5,7.8,Math.PI*1.02,Math.PI*1.98); ctx.fill();
-    ctx.fillStyle="#222"; ctx.beginPath(); ctx.arc(sh-2.6,hy+0.5,0.9,0,7); ctx.arc(sh+2.6,hy+0.5,0.9,0,7); ctx.fill();
-    ctx.strokeStyle="#7a3b2a"; ctx.lineWidth=1; ctx.beginPath(); ctx.arc(sh,hy+2.5,2.2,0.2,Math.PI-0.2); ctx.stroke(); }
-  if(look.visor){ ctx.fillStyle=T.accent; ctx.fillRect(sh-8,hy-5,16,2.6); }
+  if(back){ ctx.beginPath(); ctx.ellipse(sh,hy-0.8,7.6,8.1,0,Math.PI*0.97,Math.PI*2.03); ctx.lineTo(sh+7,hy+4); ctx.quadraticCurveTo(sh,hy+7.5,sh-7,hy+4); ctx.closePath(); ctx.fill(); }
+  else { ctx.beginPath(); ctx.ellipse(sh,hy-2.2,7.7,7,0,Math.PI*1.0,Math.PI*2.0); ctx.fill();
+    ctx.fillStyle="#1d1d1d"; ctx.beginPath(); ctx.arc(sh-2.7,hy+0.6,0.95,0,7); ctx.arc(sh+2.7,hy+0.6,0.95,0,7); ctx.fill();
+    ctx.strokeStyle=skinD; ctx.lineWidth=.9; ctx.beginPath(); ctx.moveTo(sh,hy+1); ctx.lineTo(sh-.6,hy+3.4); ctx.stroke();
+    ctx.strokeStyle="#7a3b2a"; ctx.lineWidth=.9; ctx.beginPath(); ctx.arc(sh,hy+3.6,2,0.25,Math.PI-0.25); ctx.stroke(); }
+  if(look.visor){ ctx.fillStyle=T.accent; rr(ctx,sh-7.8,hy-6,15.6,2.8,1.2); ctx.fill(); if(!back){ ctx.fillStyle=shade(T.accent); ctx.beginPath(); ctx.ellipse(sh,hy-3.3,6,1.6,0,0,Math.PI); ctx.fill(); } }
   ctx.restore();
 }
 
 /* ---------- SIDE VIEW PERSON (exercises) ----------
  pose: {hip:[x,y], lean(deg, + = forward), lf,rf:[x,y] (ankle), lh,rh:[x,y], toeL,toeR (deg tilt), kb:{l,r} knee bend dir, eb:{l,r}} */
 function drawSide(ctx,pose,look,props){
-  const T=TEAM.A, H=pose.hip, L=(pose.lean||0)*Math.PI/180;
+  const T=TEAM[look.team||"A"], H=pose.hip, L=(pose.lean||0)*Math.PI/180;
   const S=[H[0]+Math.sin(L)*30,H[1]-Math.cos(L)*30], HD=[H[0]+Math.sin(L)*43,H[1]-Math.cos(L)*43];
   ctx.fillStyle="rgba(0,0,0,.15)"; ctx.beginPath(); ctx.ellipse(H[0],0,22,4,0,0,7); ctx.fill();
   const kb=pose.kb||{l:-1,r:-1}, eb=pose.eb||{l:1,r:1};
@@ -280,7 +298,7 @@ function drawSide(ctx,pose,look,props){
   ctx.fillStyle=look.hair; ctx.beginPath(); ctx.arc(HD[0]-1.2,HD[1]-1.5,8.6,Math.PI*0.95,Math.PI*2.05); ctx.fill();
   ctx.beginPath(); ctx.arc(HD[0]-5,HD[1]+0.5,4.5,Math.PI*0.5,Math.PI*1.5); ctx.fill();
   ctx.fillStyle="#222"; ctx.beginPath(); ctx.arc(HD[0]+4.6,HD[1]+0.2,1,0,7); ctx.fill();
-  ctx.fillStyle=TEAM.A.accent; ctx.save(); ctx.translate(HD[0],HD[1]); ctx.rotate(L); ctx.fillRect(-7,-6.5,16,2.6); ctx.restore();
+  ctx.fillStyle=T.accent; ctx.save(); ctx.translate(HD[0],HD[1]); ctx.rotate(L); ctx.fillRect(-7,-6.5,16,2.6); ctx.restore();
   arm("r",pose.rh,false);
   if(props) props(ctx,"front");
 }
@@ -340,7 +358,7 @@ function playerPose(sim,i,t){
   const lateral=(vy)*(back?1:-1)/60; // screen-x drift lean
   let pose={crouch:0.32-run*0.2, shift:clamp(lateral*4,-4,4), bob:-Math.abs(Math.sin(ph))*2.5*run,
     lf:[-6+Math.sin(ph)*2*run, Math.max(0,Math.sin(ph))*9*run], rf:[6-Math.sin(ph)*2*run, Math.max(0,-Math.sin(ph))*9*run],
-    lh:[-sg*7+(-sg)*Math.sin(ph)*2*run,-47+Math.sin(ph)*4*run], rh:[sg*8,-48-Math.sin(ph)*3*run]};
+    lh:[-sg*9+(-sg)*Math.sin(ph)*2*run,-48+Math.sin(ph)*4*run], rh:[sg*13,-51-Math.sin(ph)*3*run]};
   // idle breathing / ready bounce
   pose.bob+=Math.sin(ts*Math.PI*2*1.1)*0.6*(1-run);
   // swing
@@ -489,9 +507,55 @@ function exPlayer(ex,host){
   host.appendChild(cv); register(v,cv); v.draw(v.t);
 }
 
+
+/* ===================== RALLY BANNER (two players dinking) ===================== */
+function rallyBanner(host){
+  const W=360,H=120, cv=makeCanvas(W,H), ctx=cv.getContext("2d");
+  const L={skin:SKIN[0],hair:HAIR[2]}, R={skin:SKIN[2],hair:HAIR[1],team:"B"};
+  const ready=P({hip:[0,-45],lf:[-9,-3],rf:[11,-3],lean:10,rh:[16,-46],lh:[12,-48]});
+  const back=P({hip:[0,-44],lf:[-9,-3],rf:[11,-3],lean:12,rh:[2,-36],lh:[12,-48]});
+  const hit=P({hip:[0,-45],lf:[-9,-3],rf:[11,-3],lean:12,rh:[26,-50],lh:[12,-48]});
+  const follow=P({hip:[0,-47],lf:[-9,-3],rf:[11,-3],lean:8,rh:[22,-66],lh:[12,-50]});
+  const swingPose=(u)=>{ // u: -1..1 around contact
+    if(u<-1||u>1) return ready;
+    if(u<0) return u<-0.5? lerpPose(ready,back,ease((u+1)/0.5)) : lerpPose(back,hit,ease((u+0.5)/0.5));
+    return u<0.5? lerpPose(hit,follow,ease(u/0.5)) : lerpPose(follow,ready,ease((u-0.5)/0.5));
+  };
+  const v={dur:2.2,t:0,playing:true,speed:1,last:null,draw:(t)=>{
+    ctx.clearRect(0,0,W,H);
+    const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,"#bfe3ff"); g.addColorStop(1,"#e9f7ff"); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle="#3a8fd0"; ctx.fillRect(0,H-22,W,22); ctx.fillStyle="#fff"; ctx.fillRect(0,H-22,W,2);
+    ctx.fillStyle="#5aa7e0"; ctx.fillRect(W/2-60,H-20,120,20);
+    // net
+    ctx.fillStyle="rgba(30,30,30,.55)"; ctx.fillRect(W/2-1.5,H-50,3,30); ctx.fillStyle="#fff"; ctx.fillRect(W/2-3,H-52,6,3);
+    ctx.strokeStyle="rgba(255,255,255,.35)"; for(let y=H-48;y<H-22;y+=4){ ctx.beginPath(); ctx.moveTo(W/2-1.5,y); ctx.lineTo(W/2+1.5,y); ctx.stroke(); }
+    const ts=t; // 0..1 ; L hits at 0 (and 1), R hits at 0.5
+    const uL=((ts+0.5)%1-0.5)/0.17, uR=(ts-0.5)/0.17;
+    // left player
+    ctx.save(); ctx.translate(W/2-105,H-22); ctx.scale(.85,.85); const pl=swingPose(uL); drawSide(ctx,pl,L,null);
+    const Sl=[pl.hip[0]+Math.sin(pl.lean*Math.PI/180)*30,pl.hip[1]-Math.cos(pl.lean*Math.PI/180)*30], El=ik(Sl[0],Sl[1],pl.rh[0],pl.rh[1],17,16,1); paddle(ctx,El[0],El[1],El[2],El[3],1.2,"#ff7a59"); ctx.restore();
+    // right player (mirrored)
+    ctx.save(); ctx.translate(W/2+105,H-22); ctx.scale(-.85,.85); const pr=swingPose(uR); drawSide(ctx,pr,R,null);
+    const Sr=[pr.hip[0]+Math.sin(pr.lean*Math.PI/180)*30,pr.hip[1]-Math.cos(pr.lean*Math.PI/180)*30], Er=ik(Sr[0],Sr[1],pr.rh[0],pr.rh[1],17,16,1); paddle(ctx,Er[0],Er[1],Er[2],Er[3],1.2,"#9b59b6"); ctx.restore();
+    // ball: L contact point -> bounce in R kitchen -> R contact; and back
+    const xL=W/2-105+26*.85+10, xR=W/2+105-26*.85-10, yC=H-22-50*.85;
+    let bx,by;
+    const leg=(a,b,bounceX,u)=>{ // a->bounce->b
+      if(u<0.62){ const k=u/0.62; bx=lerp(a,bounceX,k); by=lerp(yC,H-24,k)-Math.sin(k*Math.PI)*34; }
+      else { const k=(u-0.62)/0.38; bx=lerp(bounceX,b,k); by=lerp(H-24,yC,k)-Math.sin(k*Math.PI)*16; } };
+    if(ts<0.5) leg(xL,xR,W/2+32,ts/0.5); else leg(xR,xL,W/2-32,(ts-0.5)/0.5);
+    ctx.fillStyle="rgba(0,0,0,.18)"; ctx.beginPath(); ctx.ellipse(bx,H-21,4,1.5,0,0,7); ctx.fill();
+    const bg=ctx.createRadialGradient(bx-1.5,by-1.5,1,bx,by,5); bg.addColorStop(0,"#f8ff9c"); bg.addColorStop(1,"#c8e03a");
+    ctx.fillStyle=bg; ctx.beginPath(); ctx.arc(bx,by,4.6,0,7); ctx.fill();
+  }};
+  cv.onclick=()=>{ v.playing=!v.playing; v.last=null; };
+  host.appendChild(cv); register(v,cv); v.draw(0);
+}
+
 /* ===================== MOUNT ===================== */
 function tipsList(t){ return `<ul class="tl">${t.map(x=>`<li>${x}</li>`).join("")}</ul>`; }
 function mount(){
+  const rb=document.getElementById("rally"); if(rb) rallyBanner(rb);
   const dp=document.getElementById("playbook"), dr=document.getElementById("drills"), wu=document.getElementById("warmup"), st=document.getElementById("stretches");
   if(dp){
     dp.innerHTML=`<div class="choices hs" id="pbNav">${DOUBLES.map((s,i)=>`<button data-i="${i}" class="${i===0?"on":""}">${s.title.split(" · ")[1]}</button>`).join("")}</div>
