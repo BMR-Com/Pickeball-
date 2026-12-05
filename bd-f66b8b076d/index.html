@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3b1f6b">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Frisco Badminton · weekdays 3 PM</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏸</text></svg>">
+<style>
+  :root{--bg:#f4f2fa;--card:#fff;--ink:#1d1830;--muted:#6c6580;--line:#e6e1f2;--p1:#3b1f6b;--p2:#6a3fc2;--lime:#d4f25c;
+    --yes:#1f8a4c;--yes-bg:#e3f5e9;--no:#c0392b;--no-bg:#fbe7e4;--wait:#9a6b00;--wait-bg:#fff2cc;--r:16px;--shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(59,31,107,.08)}
+  *{box-sizing:border-box} body{margin:0;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  .hero{background:radial-gradient(120% 140% at 100% 0%,#8a5be0 0%,var(--p1) 60%);color:#fff;padding:22px 16px 56px;position:relative;overflow:hidden}
+  .hero h1{margin:0;font-size:24px} .hero .sub{opacity:.85;font-size:14px}
+  .hero .when{display:inline-block;margin-top:10px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);padding:6px 10px;border-radius:999px;font-weight:700;font-size:14px}
+  .shuttle{position:absolute;right:10px;top:4px;font-size:44px;animation:fly 3.2s ease-in-out infinite;transform-origin:center}
+  @keyframes fly{0%{transform:translate(0,0) rotate(-20deg)}50%{transform:translate(-26px,14px) rotate(25deg)}100%{transform:translate(0,0) rotate(-20deg)}}
+  main{max-width:560px;margin:-40px auto 0;padding:0 12px 80px;position:relative}
+  .card{background:var(--card);border-radius:var(--r);padding:16px;margin-top:12px;box-shadow:var(--shadow)}
+  h2{font-size:18px;margin:0 0 8px} .muted{color:var(--muted)} .small{font-size:13px}
+  .banner{border-radius:12px;padding:10px 12px;font-weight:700;margin-top:10px}
+  .ok{background:var(--yes-bg);color:var(--yes)} .warn{background:var(--wait-bg);color:var(--wait)} .bad{background:var(--no-bg);color:var(--no)} .info{background:#ece6fb;color:var(--p1)}
+  .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+  .slot{border-radius:14px;padding:10px 6px;text-align:center;background:#f3f0fa}
+  .slot.go{background:var(--yes-bg)} .slot b{display:block;font-size:24px} .slot .t{font-weight:800}
+  .slot .c{font-size:12px;font-weight:700;margin-top:2px}
+  .row{display:flex;align-items:center;gap:10px;padding:10px 6px;border-top:1px solid var(--line);flex-wrap:wrap}
+  .row:first-child{border-top:0}
+  .av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12px;color:#fff;flex:none}
+  .name{flex:1;font-weight:650;min-width:110px}
+  .tag{font-size:12px;font-weight:800;border-radius:8px;padding:4px 8px;white-space:nowrap}
+  .t-in{background:var(--yes-bg);color:var(--yes)} .t-out{background:var(--no-bg);color:var(--no)} .t-wait{background:var(--wait-bg);color:var(--wait)} .t-na{background:#efedf4;color:var(--muted)} .t-pr{background:#ece6fb;color:var(--p1)}
+  .me{background:linear-gradient(90deg,#efe8ff,#fff);border-radius:12px}
+  .opts{display:flex;gap:6px;width:100%;margin-top:4px}
+  button{font:inherit;border:0;border-radius:12px;padding:10px 12px;font-weight:800;cursor:pointer}
+  .opts button{flex:1;background:#efedf4;color:var(--ink);padding:10px 4px;font-size:14px}
+  .opts button.sel{background:var(--p2);color:#fff} .opts button.out.sel{background:var(--no)}
+  button[disabled]{opacity:.35}
+  .pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px} .pick button{background:#efedf4;padding:14px 6px}
+  pre{white-space:pre-wrap;background:#f5f3fa;border-radius:12px;padding:10px;font:13px/1.45 ui-monospace,Menlo,monospace}
+  .btns{display:flex;gap:8px} .b-ghost{background:#efedf4} .b-lime{background:var(--lime);color:var(--p1)}
+  ul{padding-left:20px;margin:6px 0} li{margin:4px 0}
+  footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="shuttle">🏸</div>
+  <h1>Frisco Badminton</h1>
+  <div class="sub">Frisco Badminton Academy · weekdays from 3 PM</div>
+  <div class="when" id="gameday">…</div>
+</header>
+<main>
+  <div id="whoami" class="card" hidden>
+    <h2>👋 Who are you?</h2>
+    <div class="small muted">Tap your name once. This phone will then vote only for you.</div>
+    <div class="pick" id="pick"></div>
+  </div>
+
+  <div class="card">
+    <h2>What time are you coming?</h2>
+    <div id="status"></div>
+    <div class="slots" id="slots"></div>
+    <div id="list" style="margin-top:8px"></div>
+    <div class="small muted" id="updated" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card">
+    <h2 id="planTitle">Plan</h2>
+    <div id="plan"></div>
+    <pre id="wa"></pre>
+    <div class="btns"><button class="b-ghost" id="copy">Copy</button><a id="waLink" target="_blank" rel="noopener"><button class="b-lime">Share to WhatsApp</button></a></div>
+  </div>
+
+  <div class="card">
+    <h2>📏 How it works</h2>
+    <ul>
+      <li>🗳️ Poll opens <b>weekdays 1–3 PM CT</b>. Pick the time you'll arrive — <b>3:00, 3:30, 4:00</b> — or <b>Out</b>.</li>
+      <li>🏸 We need <b>at least 4</b> people at the same time to start. Play begins at the first slot that has 4.</li>
+      <li>🎾 Max <b>8</b> (2 courts of doubles). 9th onward = waitlist, in the order you voted.</li>
+      <li>🏟️ Courts are open at the academy — no booking needed.</li>
+      <li>🔁 Change your time any time while the poll is open.</li>
+    </ul>
+  </div>
+
+  <footer>🏸 For the Frisco badminton crew</footer>
+</main>
+<script>
+const CFG={
+  roster:["Malli","Ravi","Raghu","Raj","Raghav","AV","Gokul","Puneet","Parimal","Sachin","Md"],
+  slots:[{k:"3:00",label:"3:00 PM",form:"3:00 PM",min:15*60},{k:"3:30",label:"3:30 PM",form:"3:30 PM",min:15*60+30},{k:"4:00",label:"4:00 PM",form:"4:00 PM",min:16*60}],
+  OUT:"Out",
+  // ---- Google Form (fill in once the badminton Form exists) ----
+  formAction:"", entry:{name:"", time:""}, extra:{fvv:"1",pageHistory:"0"},
+  sheetId:"14fROmhfSI98JNsNfRI9loPPPovBoHVI1umYJsuOH_Lg", responsesSheet:"Form Responses 1",
+  tz:"America/Chicago", openHM:[13,0], closeHM:[15,0], endHM:[18,0], minPlayers:4, maxPlayers:8, perCourt:4, refreshMs:10000
+};
+const Q=new URLSearchParams(location.search), TEST=Q.has("test");
+const COLORS=["#6a3fc2","#2456a6","#c0392b","#1f8a4c","#d35400","#16a085","#b7950b","#2c3e50","#e84393","#0984e3","#00897b"];
+const DOW=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],DOWL=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function wall(y,m,d,h=0,mi=0,s=0){return new Date(Date.UTC(y,m-1,d,h,mi,s));}
+function nowCT(){const p=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:CFG.tz,year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric",second:"numeric",hourCycle:"h23"}).formatToParts(new Date()).map(x=>[x.type,x.value]));return wall(+p.year,+p.month,+p.day,+p.hour,+p.minute,+p.second);}
+function dayOnly(t){return wall(t.getUTCFullYear(),t.getUTCMonth()+1,t.getUTCDate());}
+function addDays(t,n){return new Date(t.getTime()+n*864e5);}
+function at(t,hm){return new Date(dayOnly(t).getTime()+(hm[0]*60+hm[1])*6e4);}
+function gameDayFor(t){let d=dayOnly(t),wd=d.getUTCDay();if(wd>=1&&wd<=5&&t<at(t,CFG.endHM))return d;do{d=addDays(d,1);wd=d.getUTCDay();}while(wd===0||wd===6);return d;}
+function sameDay(a,b){return a.getTime()===b.getTime();}
+function fmtDay(d){return `${DOW[d.getUTCDay()]} ${MON[d.getUTCMonth()]} ${d.getUTCDate()}`;}
+const $=id=>document.getElementById(id);
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+let rows=[],pending=null,lastOk=null,lastErr=null,me=null,practiced=false,practiceVote=null,practiceSession=false;
+try{me=localStorage.getItem("bd_me");practiced=!!localStorage.getItem("bd_practiced");}catch(e){}
+const SETUP=!CFG.formAction;
+
+/* read: public Sheet via JSONP */
+let cbN=0;
+function load(){
+  const cb="bdcb"+(++cbN),s=document.createElement("script");
+  const timer=setTimeout(()=>{cleanup();render();},9000);
+  function cleanup(){clearTimeout(timer);delete window[cb];s.remove();}
+  window[cb]=(resp)=>{cleanup();if(resp&&resp.status==="ok"){rows=parse(resp.table);lastOk=new Date();lastErr=null;}render();};
+  s.onerror=()=>{cleanup();render();};
+  s.src=`https://docs.google.com/spreadsheets/d/${CFG.sheetId}/gviz/tq?tqx=out:json;responseHandler:${cb}&headers=1&sheet=${encodeURIComponent(CFG.responsesSheet)}&_=${Date.now()}`;
+  document.head.appendChild(s);
+}
+function parse(tb){
+  const lab=tb.cols.map(c=>String(c.label||""));
+  let tC=lab.findIndex(l=>/timestamp/i.test(l)); if(tC<0)tC=0;
+  let nC=lab.findIndex(l=>/name/i.test(l)); if(nC<0)nC=1;
+  let vC=lab.findIndex((l,i)=>i!==nC&&i!==tC&&/time|arriv|when|com|play/i.test(l)); if(vC<0)vC=2;
+  const out=[];
+  for(const r of tb.rows){const c=r.c||[],tv=c[tC]&&c[tC].v,nv=c[nC]&&c[nC].v,vv=c[vC]&&c[vC].v;if(!tv||!nv||!vv)continue;
+    const m=/Date\((\d+),(\d+),(\d+)(?:,(\d+),(\d+),(\d+))?/.exec(tv);if(!m)continue;
+    const name=CFG.roster.find(n=>n.toLowerCase()===String(nv).trim().toLowerCase());if(!name)continue;
+    const v=String(vv).trim().toLowerCase(); const slot=CFG.slots.find(s=>v.startsWith(s.k)||v.startsWith(s.form.toLowerCase()));
+    out.push({t:wall(+m[1],+m[2]+1,+m[3],+(m[4]||0),+(m[5]||0),+(m[6]||0)),name,choice:slot?slot.k:"out"});}
+  return out.sort((a,b)=>a.t-b.t);
+}
+/* write: Google Form (no login) */
+async function submit(choice){
+  if(!me)return;
+  if(SETUP){lastErr="Voting goes live once the badminton Google Form is connected.";render();return;}
+  if(!window.__open){lastErr="Poll is closed — it's open weekdays 1–3 PM CT.";render();return;}
+  pending={name:me,choice,t:nowCT(),local:Date.now()};render();
+  const body=new URLSearchParams();body.set(CFG.entry.name,me);body.set(CFG.entry.time,choice==="out"?CFG.OUT:CFG.slots.find(s=>s.k===choice).form);
+  for(const[k,v]of Object.entries(CFG.extra))body.set(k,v);
+  try{await fetch(CFG.formAction,{method:"POST",mode:"no-cors",body});}catch(e){lastErr="Vote didn't send — tap again.";pending=null;}
+  setTimeout(load,1500);setTimeout(load,5000);setTimeout(load,12000);render();
+}
+function practice(choice){practiceVote=choice;practiceSession=true;if(!practiced){practiced=true;try{localStorage.setItem("bd_practiced","1");}catch(e){}}render();}
+
+function tally(gd){
+  const a=at(gd,CFG.openHM),b=at(gd,CFG.closeHM);
+  const list=rows.filter(r=>sameDay(gameDayFor(r.t),gd)&&(TEST||(r.t>=a&&r.t<=b)));
+  if(pending){const mine=list.filter(r=>r.name===pending.name),last=mine[mine.length-1];
+    if((last&&last.choice===pending.choice&&last.t>=new Date(pending.t-6e5))||Date.now()-pending.local>3e5)pending=null;
+    else list.push({t:pending.t,name:pending.name,choice:pending.choice,pend:true});}
+  list.sort((x,y)=>x.t-y.t);
+  const st={};
+  for(const r of list){const cur=st[r.name];
+    if(r.choice!=="out"){ if(!cur||cur.choice==="out") st[r.name]={choice:r.choice,since:r.t,pend:r.pend}; else {cur.choice=r.choice;cur.pend=r.pend;} }
+    else st[r.name]={choice:"out",since:r.t,pend:r.pend};}
+  const ins=CFG.roster.filter(n=>st[n]&&st[n].choice!=="out").sort((x,y)=>st[x].since-st[y].since);
+  const playing=ins.slice(0,CFG.maxPlayers),wait=ins.slice(CFG.maxPlayers);
+  const outs=CFG.roster.filter(n=>st[n]&&st[n].choice==="out"),na=CFG.roster.filter(n=>!st[n]);
+  const slots=CFG.slots.map(s=>{const here=playing.filter(n=>CFG.slots.findIndex(x=>x.k===st[n].choice)<=CFG.slots.findIndex(x=>x.k===s.k));
+    const courts=here.length>=2*CFG.perCourt?2:here.length>=CFG.minPlayers?1:0;return{...s,here,courts};});
+  const start=slots.find(s=>s.courts>0);
+  return{st,ins,playing,wait,outs,na,slots,start};
+}
+function render(){
+  const now=nowCT(),gd=gameDayFor(now),openT=at(gd,CFG.openHM),closeT=at(gd,CFG.closeHM);
+  const open=TEST||(now>=openT&&now<closeT),before=!TEST&&now<openT; window.__open=open;
+  $("gameday").textContent=`${sameDay(gd,dayOnly(now))?"Today":"Next"} · ${DOWL[gd.getUTCDay()]} ${MON[gd.getUTCMonth()]} ${gd.getUTCDate()} · from 3 PM${TEST?" · TEST":""}`;
+  $("whoami").hidden=!!me;
+  if(!me&&!$("pick").childElementCount) CFG.roster.forEach(n=>{const b=document.createElement("button");b.textContent=n;
+    b.onclick=()=>{if(confirm(`This phone votes as ${n}. Can't be changed later. OK?`)){me=n;try{localStorage.setItem("bd_me",n);}catch(e){}render();}};$("pick").appendChild(b);});
+  const T=tally(gd);
+  let ban="";
+  if(open) ban+=`<div class="banner ok">🟢 Poll open · closes 3 PM CT</div>`;
+  else ban+=before?`<div class="banner warn">⏰ Poll opens at 1 PM CT on ${DOWL[gd.getUTCDay()]}.</div>`:`<div class="banner ok">🔒 Poll closed — see the plan below.</div>`;
+  const canPractice=!open&&me&&(!practiced||practiceSession);
+  if(canPractice) ban=(practiceVote===null?`<div class="banner info">👋 Hi ${esc(me)}! Try it now — tap a time next to your name. Practice only, not counted.</div>`:`<div class="banner ok">✅ Practice vote works! Real poll: <b>weekdays 1–3 PM CT</b>.</div>`)+ban;
+  if(SETUP) ban+=`<div class="banner info">🛠️ Setup: live voting switches on once the badminton Google Form is connected.</div>`;
+  if(T.start) ban+=`<div class="banner ok">🏸 Game on from ${T.start.label}${T.playing.length>=8?" · FULL (2 courts)":""}</div>`;
+  else ban+=`<div class="banner warn">🙋 Need ${Math.max(0,CFG.minPlayers-T.playing.length)||"4 at the same time"} more to start</div>`;
+  if(lastErr) ban+=`<div class="banner bad">${esc(lastErr)}</div>`;
+  $("status").innerHTML=ban;
+  $("slots").innerHTML=T.slots.map(s=>`<div class="slot ${s.courts?"go":""}"><div class="t">${s.label}</div><b>${s.here.length}</b><div class="c">${s.courts===2?"2 courts":s.courts===1?"1 court":`need ${CFG.minPlayers-s.here.length}`}</div></div>`).join("");
+  const L=$("list");L.innerHTML="";
+  CFG.roster.forEach((n,i)=>{const s=T.st[n];let tag='<span class="tag t-na">No reply</span>';
+    if(s&&s.choice!=="out"){const w=T.wait.indexOf(n);const lbl=CFG.slots.find(x=>x.k===s.choice).label;tag=w>=0?`<span class="tag t-wait">Waitlist #${w+1} · ${lbl}</span>`:`<span class="tag t-in">✓ ${lbl}</span>`;}
+    else if(s) tag='<span class="tag t-out">✗ Out</span>';
+    if(s&&s.pend) tag+=' <span class="small muted">sending…</span>';
+    if(n===me&&!open&&practiceVote!==null) tag=`<span class="tag t-pr">🧪 Practice: ${practiceVote==="out"?"Out":CFG.slots.find(x=>x.k===practiceVote).label}</span>`;
+    const row=document.createElement("div");row.className="row"+(n===me?" me":"");
+    row.innerHTML=`<div class="av" style="background:${COLORS[i%COLORS.length]}">${esc(n.slice(0,2))}</div><div class="name">${esc(n)}${n===me?' <span class="small muted">(you)</span>':""}<div>${tag}</div></div>`;
+    if(n===me){const cur=canPractice?practiceVote:(s?s.choice:null);const box=document.createElement("div");box.className="opts";
+      [...CFG.slots.map(x=>[x.k,x.label.replace(" PM","")]),["out","Out"]].forEach(([k,l])=>{const b=document.createElement("button");b.textContent=l;if(k==="out")b.className="out";
+        if(cur===k)b.classList.add("sel");b.disabled=!(open||canPractice);b.onclick=()=>canPractice?practice(k):submit(k);box.appendChild(b);});
+      row.appendChild(box);}
+    L.appendChild(row);});
+  $("updated").textContent=lastOk?`🟢 Live · updated ${lastOk.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})} · refreshes every 10 s`:"";
+  $("planTitle").textContent=now>=closeT?"📋 Final plan":"📋 Plan so far";
+  const P=[];
+  if(T.start){T.slots.forEach(s=>P.push(`<div>${s.courts?"✅":"⏳"} <b>${s.label}</b> — ${s.here.length} here${s.courts?` · ${s.courts} court${s.courts>1?"s":""}`:""}${s.here.length?`: ${s.here.map(esc).join(", ")}`:""}</div>`));}
+  else P.push(`<div>⏳ Not enough yet — need ${CFG.minPlayers} at the same time.</div>`);
+  if(T.wait.length) P.push(`<div>🪑 Waitlist: ${T.wait.map((n,i)=>`${i+1}. ${esc(n)}`).join(", ")}</div>`);
+  $("plan").innerHTML=P.join("");
+  const msg=[`🏸 Badminton ${fmtDay(gd)} · Frisco Badminton Academy`,now>=closeT?"Final (poll closed 3 PM CT)":"So far (poll open 1–3 PM CT)",
+    ...T.slots.map(s=>`${s.label}: ${s.here.length}${s.courts?` → ${s.courts} court${s.courts>1?"s":""}`:""}${s.here.length?` (${s.here.join(", ")})`:""}`),
+    T.start?`Game on from ${T.start.label} ✅`:`Need ${CFG.minPlayers} at the same time to start`,
+    ...(T.wait.length?[`Waitlist: ${T.wait.join(", ")}`]:[]),`Out: ${T.outs.join(", ")||"—"}`,`No reply: ${T.na.join(", ")||"—"}`,`Vote: ${location.origin}${location.pathname}`].join("\n");
+  $("wa").textContent=msg;$("waLink").href="https://wa.me/?text="+encodeURIComponent(msg);
+}
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("wa").textContent);$("copy").textContent="Copied ✓";setTimeout(()=>$("copy").textContent="Copy",1500);}catch(e){}};
+render();load();setInterval(()=>{if(!document.hidden)load();},CFG.refreshMs);document.addEventListener("visibilitychange",()=>{if(!document.hidden)load();});setInterval(render,30000);
+</script>
+</body>
+</html>
