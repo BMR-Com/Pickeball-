@@ -7,7 +7,6 @@ jobs:
       - uses: actions/checkout@v4
       - run: pip install playwright && python -m playwright install --with-deps chromium
       - run: python tests/live_two_phone.py
-      - run: python tests/live_badminton.py
       - run: python tests/live_3d.py
       - run: curl -sI https://bmr-com.github.io/Pickeball-/videos/doubles-1-getting-to-net.mp4 | head -5
       - uses: actions/upload-artifact@v4

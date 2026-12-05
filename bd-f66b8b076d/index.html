@@ -218,14 +218,14 @@ const CFG={
   roster:["Malli","Ravi","Raghu","Raj","Raghav","AV","Gokul","Puneet","Parimal","Sachin","Md"],
   slots:[{k:"3:00",label:"3:00 PM",form:"3:00 PM",min:15*60},{k:"3:30",label:"3:30 PM",form:"3:30 PM",min:15*60+30},{k:"4:00",label:"4:00 PM",form:"4:00 PM",min:16*60}],
   OUT:"Out",
-  // ---- Backend: shares the existing Google Form/Sheet, votes stored in coded form ----
+  // ---- Backend: its own Badminton Poll Form + Badminton Poll Sheet (never the pickleball ones) ----
   // name  → slot i of the form's name list (badminton roster index i)
   // time  → combination of the form's 2nd/3rd answers that the other poll never uses
-  formAction:"https://docs.google.com/forms/d/e/1FAIpQLSc1bKNpPpMOj_-BuegPi8roZtYkzeQ1mKqECW67-KBP95np5A/formResponse",
+  formAction:"",   // set once the separate Badminton Poll Form is published
   entry:{name:"entry.1148040249", a:"entry.65543581", b:"entry.1881192809"}, extra:{fvv:"1",pageHistory:"0",fbzx:"6989872549407912536"},
   slotNames:["Raj","Ravi","Sundeep","Gopi","Malli","Tarun","Srini","Prashant","Abhi","Altaf","Sai","Bhuvan"],
   A_YES:"Yes — I am in", A_MAYBE:"Maybe", A_OUT:"Out — cannot play", B_CAN:"Yes — I can book", B_NO:"No", B_BOOKED:"Already booked a court",
-  sheetId:"1xfva8dh5D28OL8IP_Uu-yRty5ZulRHMjQ4Q8utnqL04", responsesSheet:"Form Responses 1",
+  sheetId:"14fROmhfSI98JNsNfRI9loPPPovBoHVI1umYJsuOH_Lg", responsesSheet:"Form Responses 1",   // separate Badminton Poll Sheet
   tz:"America/Chicago", openHM:[13,0], closeHM:[15,0], endHM:[18,0], minPlayers:4, maxPlayers:8, perCourt:4, refreshMs:10000
 };
 const Q=new URLSearchParams(location.search), TEST=Q.has("test");
@@ -244,7 +244,7 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",
 
 let rows=[],pending=null,lastOk=null,lastErr=null,me=null,practiced=false,practiceVote=null,practiceSession=false;
 try{me=localStorage.getItem("bd_me");practiced=!!localStorage.getItem("bd_practiced");}catch(e){}
-const SETUP=false;
+const SETUP=!CFG.formAction;
 
 /* read: public Sheet via JSONP */
 let cbN=0;
