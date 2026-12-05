@@ -1,0 +1,12 @@
+name: Live two-phone test
+on: workflow_dispatch
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: python tests/live_two_phone.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: screenshots, path: "*.png" }
