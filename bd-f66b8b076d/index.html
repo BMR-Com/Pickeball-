@@ -42,6 +42,24 @@
   pre{white-space:pre-wrap;background:#f5f3fa;border-radius:12px;padding:10px;font:13px/1.45 ui-monospace,Menlo,monospace}
   .btns{display:flex;gap:8px} .b-ghost{background:#efedf4} .b-lime{background:var(--lime);color:var(--p1)}
   ul{padding-left:20px;margin:6px 0} li{margin:4px 0}
+  nav{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;margin-bottom:4px}
+  .tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px} .tabs::-webkit-scrollbar{display:none}
+  .tabs a{flex:none;text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--line);padding:8px 12px;border-radius:999px;font-weight:600;font-size:14px;white-space:nowrap}
+  section{scroll-margin-top:58px} h3{font-size:15px;margin:14px 0 6px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px} .tile{background:#f5f3fa;border-radius:14px;padding:12px} .tile .e{font-size:24px} .tile b{display:block;margin:4px 0 2px}
+  .chip{display:inline-block;background:#efedf4;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:700;margin:2px 4px 2px 0}
+  .choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px} .choices button{background:#f5f3fa;border:2px solid transparent;padding:10px 12px}
+  .choices button.on{border-color:var(--p2);background:#ece6fb}
+  .choices.hs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none} .choices.hs::-webkit-scrollbar{display:none} .choices.hs button{flex:none;font-size:13px;padding:8px 10px}
+  .styles{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 8px} .styles button{background:#efedf4;padding:6px 10px;font-size:13px;border-radius:999px} .styles button.on{background:var(--p1);color:#fff}
+  .vcard{background:#f5f3fa;border-radius:14px;overflow:hidden;margin-top:10px} .vcard video{width:100%;display:block;aspect-ratio:16/9;background:#1d1830} .vmeta{padding:10px 12px}
+  .tl{margin:6px 0 0;padding-left:18px} .tl li{margin:3px 0}
+  .anim,.court{width:100%;height:auto;display:block;border-radius:12px;margin-top:8px}
+  .vid{display:flex;gap:10px;align-items:center;padding:10px;border-radius:12px;background:#f5f3fa;margin-top:8px;text-decoration:none;color:var(--ink)} .vid .pl{width:44px;height:32px;border-radius:8px;background:#e33;display:grid;place-items:center;color:#fff;flex:none}
+  .figs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px} .figc{background:#f5f3fa;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:4px} .figc .chip{align-self:flex-start} .figv canvas{border-radius:10px;cursor:pointer}
+  textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit}
+  .pt{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px} .pt th{text-align:left;font-size:11px;color:var(--muted);padding:4px;border-bottom:1px solid var(--line)}
+  .pt td{padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top} .pt td.pr{font-weight:900;color:var(--p1);white-space:nowrap;font-size:15px} .pt a{font-weight:700;font-size:12px;color:var(--p2)}
   footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}
 </style>
 </head>
@@ -53,6 +71,8 @@
   <div class="when" id="gameday">…</div>
 </header>
 <main>
+  <nav><div class="tabs"><a href="#vote">🗳️ Vote</a><a href="#plan-s">📋 Plan</a><a href="#rules">📏 Rules</a><a href="#pbook">🎬 Playbook</a><a href="#tips">🎯 Tips</a><a href="#warm">🧘 Warm-up</a><a href="#post">🛁 Post-game</a><a href="#fun">🎉 Fun</a><a href="#gear">🛍️ Gear</a><a href="#after">☕ After</a><a href="#ideas">💡 Ideas</a></div></nav>
+  <section id="vote">
   <div id="whoami" class="card" hidden>
     <h2>👋 Who are you?</h2>
     <div class="small muted">Tap your name once. This phone will then vote only for you.</div>
@@ -67,14 +87,15 @@
     <div class="small muted" id="updated" style="margin-top:8px"></div>
   </div>
 
-  <div class="card">
+  </section>
+  <section id="plan-s"><div class="card">
     <h2 id="planTitle">Plan</h2>
     <div id="plan"></div>
     <pre id="wa"></pre>
     <div class="btns"><button class="b-ghost" id="copy">Copy</button><a id="waLink" target="_blank" rel="noopener"><button class="b-lime">Share to WhatsApp</button></a></div>
-  </div>
+  </div></section>
 
-  <div class="card">
+  <section id="rules"><div class="card">
     <h2>📏 How it works</h2>
     <ul>
       <li>🗳️ Poll opens <b>weekdays 1–3 PM CT</b>. Pick the time you'll arrive — <b>3:00, 3:30, 4:00</b> — or <b>Out</b>.</li>
@@ -85,6 +106,109 @@
     </ul>
   </div>
 
+
+    <div class="card">
+      <h2>🏸 Doubles rules in 60 seconds</h2>
+      <svg class="court" viewBox="0 0 440 230" role="img" aria-label="Badminton doubles court">
+        <rect x="10" y="10" width="420" height="200" rx="6" fill="#1f6e54"/><rect x="20" y="20" width="400" height="180" fill="#2a8a68" stroke="#fff" stroke-width="2.5"/>
+        <rect x="161" y="20" width="118" height="180" fill="#ffffff" opacity=".08"/>
+        <g stroke="#fff" stroke-width="2"><line x1="20" y1="34" x2="420" y2="34"/><line x1="20" y1="186" x2="420" y2="186"/><line x1="161" y1="20" x2="161" y2="200"/><line x1="279" y1="20" x2="279" y2="200"/>
+        <line x1="43" y1="20" x2="43" y2="200"/><line x1="397" y1="20" x2="397" y2="200"/><line x1="20" y1="110" x2="161" y2="110"/><line x1="279" y1="110" x2="420" y2="110"/></g>
+        <line x1="220" y1="12" x2="220" y2="208" stroke="#f4f4f4" stroke-width="5"/>
+        <rect x="43" y="20" width="118" height="90" fill="#ffcf3f" opacity=".25"/>
+        <text x="102" y="68" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">doubles service box</text>
+        <text x="190" y="104" text-anchor="middle" font-size="9" fill="#fff" transform="rotate(-90 190 104)">short service line · 1.98 m</text>
+        <text x="31" y="160" text-anchor="middle" font-size="8" fill="#fff" transform="rotate(-90 31 160)">long serve line (doubles)</text>
+        <text x="220" y="224" text-anchor="middle" font-size="11" fill="#1d1830">Doubles court 13.4 × 6.1 m · net 1.55 m at posts, 1.524 m in the middle</text>
+      </svg>
+      <ol>
+        <li><b>Rally scoring</b> to 21, win by 2, capped at 30. Every rally scores.</li>
+        <li><b>Serve diagonally</b>, contact below 1.15 m, racket pointing down. Even score → right court, odd → left.</li>
+        <li><b>Doubles service box</b> is short and wide: past the short service line, in front of the doubles long service line.</li>
+        <li><b>Win your serve</b> → same server serves again from the other service court (you and your partner swap). <b>Lose it</b> → serve passes over and nobody changes courts.</li>
+        <li><b>Faults:</b> shuttle out, touching the net, reaching over the net, hitting twice, or the shuttle hitting your body.</li>
+        <li><b>Lines are in.</b> In rallies the full doubles court (outer lines) is in play.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="pbook"><div class="card">
+    <h2>🎬 Doubles playbook</h2>
+    <div class="styles" data-bd-style><span class="small muted">Show as:</span><button data-s="video">🎬 Video</button><button data-s="diagram">📐 Animated diagram</button></div>
+    <div id="bdPlaybook"></div>
+  </div></section>
+
+  <section id="tips">
+    <div class="card"><h2>🎯 Tip of the day</h2><div id="bdTip" style="font-size:17px;font-weight:650"></div></div>
+    <div class="card"><h2>📺 This week's video homework</h2><div id="bdVids"></div></div>
+    <div class="card"><h2>🧠 Doubles cheat sheet</h2><div class="grid2">
+      <div class="tile"><div class="e">⬆️</div><b>Racket up</b><span class="small muted">Always in front, head height at the net.</span></div>
+      <div class="tile"><div class="e">↕️</div><b>Attack = front–back</b><span class="small muted">You hit down → one up, one back.</span></div>
+      <div class="tile"><div class="e">↔️</div><b>Defend = sides</b><span class="small muted">You lift → side-by-side, cover your half.</span></div>
+      <div class="tile"><div class="e">⬇️</div><b>Keep it down</b><span class="small muted">Drives, smashes, net kills. Lift only when you must.</span></div>
+      <div class="tile"><div class="e">🗣️</div><b>Talk</b><span class="small muted">"Mine!", "Yours!", "Leave!" — call early.</span></div>
+      <div class="tile"><div class="e">🦶</div><b>Split-step</b><span class="small muted">Small hop as they hit — then push off.</span></div>
+    </div></div>
+  </section>
+
+  <section id="warm"><div class="card">
+    <h2>🧘 Pre-game warm-up · 2:50 PM</h2>
+    <div id="bdPreV"></div>
+    <h3>Follow-along moves</h3><div class="small muted">Tap a figure to pause it.</div>
+    <div id="warmup"></div>
+  </div></section>
+
+  <section id="post"><div class="card">
+    <h2>🛁 Post-game stretches</h2>
+    <div id="bdPostV"></div>
+    <h3>Hold each ~30 s</h3>
+    <div id="stretches"></div>
+    <div class="small muted" style="margin-top:8px">General fitness ideas, not medical advice — skip anything that hurts.</div>
+  </div></section>
+
+  <section id="fun"><div class="card">
+    <h2>🎉 Fun formats</h2><div class="small muted">Suggested today:</div><div id="bdFunToday" class="banner ok"></div>
+    <div class="grid2" id="bdFun" style="margin-top:10px"></div>
+  </div></section>
+
+  <section id="gear"><div class="card">
+    <h2>🛍️ Gear & deals</h2>
+    <div class="small muted">Prices checked Sat Dec 5, 2026 — tap a store to confirm.</div>
+    <h3>📍 Near the courts</h3>
+    <div class="small"><b>Frisco Badminton</b> · 6226 All Stars Ave, Frisco — ask the front desk about shuttles and stringing. <a href="https://maps.google.com/?q=Frisco+Badminton+6226+All+Stars+Ave+Frisco+TX" target="_blank" rel="noopener">Directions</a></div>
+    <div class="small" style="margin-top:6px"><b>Frisco Tennis Stringing</b> · 7460 Warren Pkwy Ste 100, Frisco — stringing for all racket sports. <a href="https://maps.google.com/?q=Frisco+Tennis+Stringing+7460+Warren+Pkwy+Frisco+TX" target="_blank" rel="noopener">Directions</a></div>
+    <h3>🏸 Shuttles</h3>
+    <table class="pt"><thead><tr><th>Item</th><th>Price</th><th>Where</th></tr></thead><tbody>
+      <tr><td><b>Yonex Mavis 350</b> (nylon, 6/tube)<div class="small muted">Practice & casual play · lasts longest</div></td><td class="pr">$14.50</td><td><a href="https://us.yonex.com/products/mavis-350" target="_blank" rel="noopener">Yonex US</a></td></tr>
+      <tr><td><b>Yonex Aeroclear 30</b> (goose feather, 12/tube)<div class="small muted">Feather feel for less</div></td><td class="pr">$45.00</td><td><a href="https://www.badmintonwarehouse.com/products/yonex-aeroclear-30-goose-feather-badminton-shuttlecock" target="_blank" rel="noopener">Badminton Warehouse</a></td></tr>
+      <tr><td><b>Yonex Aerosensa 30</b> (AS-30, 12/tube)<div class="small muted">Tournament feather</div></td><td class="pr">$48.99</td><td><a href="https://shop.sportsbasement.com/products/aerosensa-30-feather-dozen" target="_blank" rel="noopener">Sports Basement</a></td></tr>
+      <tr><td><b>Yonex Aerosensa 30</b></td><td class="pr">$49.00</td><td><a href="https://www.badmintonwarehouse.com/products/yonex-as30-badminton-shuttles" target="_blank" rel="noopener">Badminton Warehouse</a></td></tr>
+    </tbody></table>
+    <h3>🎾 Rackets</h3>
+    <table class="pt"><thead><tr><th>Item</th><th>Price</th><th>Where</th></tr></thead><tbody>
+      <tr><td><b>Yonex Astrox 88 Play</b><div class="small muted">Head-heavy doubles attacker · pre-strung · was $120</div></td><td class="pr">$85.00</td><td><a href="https://www.badmintonwarehouse.com/products/yonex-astrox-88-play-badminton-racket" target="_blank" rel="noopener">Badminton Warehouse</a></td></tr>
+    </tbody></table>
+    <div class="small muted" style="margin-top:4px">Head-heavy (Astrox) = smash power · head-light (Nanoflare) = fast drives & defence · even (ArcSaber) = all-round.</div>
+    <h3>👟 Shoes (non-marking court shoes)</h3>
+    <table class="pt"><thead><tr><th>Item</th><th>Price</th><th>Where</th></tr></thead><tbody>
+      <tr><td><b>Yonex Power Cushion 65 Z3</b><div class="small muted">Cushioned all-rounder · was $160</div></td><td class="pr">$125.00</td><td><a href="https://badmintonwarehouse.com/products/yonex-power-cushion-65-z3-badminton-court-shoe-black" target="_blank" rel="noopener">Badminton Warehouse</a></td></tr>
+      <tr><td><b>Yonex SHB-65Z3 Men</b></td><td class="pr">$129.95</td><td><a href="https://badmintonalley.com/Yonex_SHB_65Z3_Men_Black_Badminton_Shoes_p/shoes-yonex-shb-65z3m-black.htm" target="_blank" rel="noopener">Badminton Alley</a></td></tr>
+    </tbody></table>
+    <h3>🤝 Shuttle pool</h3><div class="small muted">Tubes are cheaper shared:</div>
+    <div class="btns" style="margin-top:6px"><a id="bdPool" target="_blank" rel="noopener"><button class="b-lime">🏸 Start a shuttle pool on WhatsApp</button></a></div>
+  </div></section>
+
+  <section id="after"><div class="card">
+    <h2>☕ After badminton</h2><div class="small muted">Pick what you're up for, then share it.</div>
+    <div class="choices" id="bdHang"></div><div class="choices" id="bdHangT"></div>
+    <div class="btns" style="margin-top:10px"><a id="bdHangShare" target="_blank" rel="noopener"><button class="b-lime">Share my pick</button></a></div>
+  </div></section>
+
+  <section id="ideas"><div class="card">
+    <h2>💡 Suggestion box</h2><div class="small muted">New format? Better time? Drop it here and send it to the group.</div>
+    <div class="choices" id="bdIdeaT"></div><textarea id="bdIdea" placeholder="Type your idea…"></textarea>
+    <div class="btns" style="margin-top:8px"><a id="bdIdeaShare" target="_blank" rel="noopener"><button class="b-lime">Send idea</button></a></div>
+  </div></section>
   <footer>🏸 For the Frisco badminton crew</footer>
 </main>
 <script>
@@ -230,5 +354,8 @@ function render(){
 $("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("wa").textContent);$("copy").textContent="Copied ✓";setTimeout(()=>$("copy").textContent="Copy",1500);}catch(e){}};
 render();load();setInterval(()=>{if(!document.hidden)load();},CFG.refreshMs);document.addEventListener("visibilitychange",()=>{if(!document.hidden)load();});setInterval(render,30000);
 </script>
+<script>window.PB_RACKET=true;</script>
+<script src="anim.js?v=1"></script>
+<script src="sections.js?v=1"></script>
 </body>
 </html>
