@@ -90,6 +90,18 @@
   .ring{width:40px;height:40px}
   .drillgrid .pb{border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
   .drillgrid .pb:first-child{border-top:0;margin-top:0}
+  #weather{--wxbg:#1d3b5c}
+  .wxtop{display:flex;gap:12px;align-items:center;border-radius:14px;padding:10px 12px;color:#fff;background:linear-gradient(135deg,#1d3b5c,#2f5e8f)}
+  .wxtop.lvl1{background:linear-gradient(135deg,#6b4e12,#b9842a)} .wxtop.lvl2{background:linear-gradient(135deg,#5c1d1d,#a33a2f)}
+  .wxtop.lvl1 .wxi circle[style]{fill:#8a6620!important} .wxtop.lvl2 .wxi circle[style]{fill:#7a2a25!important}
+  .wxbig{width:84px;flex:none} .wxi{width:100%;height:auto;display:block}
+  .wxv{font-size:19px;font-weight:800} .wxd{opacity:.85;font-size:14px}
+  .wxg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+  .wxg>div{background:#f6f8f3;border-radius:14px;padding:8px 6px;text-align:center;display:flex;flex-direction:column;align-items:center}
+  .wxg .g{height:78px;width:auto} .wxg b{font-size:15px} .wxg span{font-size:12px;color:var(--muted)}
+  .wxstrip{display:flex;gap:6px;overflow-x:auto;margin-top:10px;scrollbar-width:none}
+  .wxh{flex:1;min-width:52px;background:#1d3b5c;color:#fff;border-radius:12px;padding:6px 4px;text-align:center;display:flex;flex-direction:column;align-items:center;font-size:12px;opacity:.75}
+  .wxh.on{opacity:1;outline:3px solid var(--lime)} .wxh .wxi{width:36px} .wxh .pp{font-size:11px;opacity:.85}
   footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}
   section{scroll-margin-top:58px}
 </style>
@@ -102,7 +114,7 @@
 </header>
 <main>
   <nav><div class="tabs" id="tabs">
-    <a href="#vote" class="on">🗳️ Vote</a><a href="#plan">📋 Plan</a><a href="#rules">📏 Rules</a>
+    <a href="#vote" class="on">🗳️ Vote</a><a href="#wx-s">🌤️ Weather</a><a href="#plan">📋 Plan</a><a href="#rules">📏 Rules</a>
     <a href="#playbook-s">🎬 Doubles playbook</a><a href="#better">🎯 Tips</a><a href="#fun">🎉 Fun formats</a><a href="#prep">🧘 Warm-up</a><a href="#post">🛁 Post-game</a>
     <a href="#hangout">☕ After game</a><a href="#ideas">💡 Ideas</a>
   </div></nav>
@@ -113,6 +125,10 @@
       <h2>👋 Who are you?</h2>
       <div class="small muted">Tap your name once. This phone will then vote only for you.</div>
       <div class="pick" id="pick"></div>
+    </div>
+    <div class="card" id="wx-s">
+      <h2>🌤️ Game-time weather · 8–9 PM</h2>
+      <div id="weather"><div class="small muted">Loading forecast…</div></div>
     </div>
     <div class="card">
       <h2>Who's in tonight?</h2>
@@ -288,6 +304,7 @@
   <footer>Made with 🥒 for the Windsong crew · Votes count for the next game night (Mon–Fri, until 9 PM CT)</footer>
 </main>
 
+<script src="weather.js?v=1"></script>
 <script>
 const CFG = {
   roster: ["Raj","Ravi","Sundeep","Gopi","Malli","Tarun","Srini","Prashant","Abhi","Altaf","Sai","Bhuvan"],
@@ -497,6 +514,7 @@ function waMsg(gd,T,league,locked){
   else{ L.push(`Courts: ${T.courts}${T.playing.length>=8?" · FULL HOUSE 🎉":""}`);
     T.bookers.forEach((b,i)=>L.push(`Court ${i+1}: ${b||"?"} books 8:00–8:30 + 8:30–9:00 (courts 6–9)${b&&T.st[b]&&T.st[b].booked?" ✅ booked":""}`)); }
   L.push(league?"League night: courts 1–5 taken, no fallback.":"Fallback: open play courts 1–5.");
+  const W=window.PBWeather&&PBWeather.last; if(W) L.push(`Weather 8–9 PM: ${Math.round(W.temp)}°F (feels ${Math.round(W.feels)}°), rain ${W.pop}%, gusts ${Math.round(W.gust)} mph → ${W.verdict.head}`);
   L.push(`Tonight's format: ${FORMATS[dayIndex(gd)%FORMATS.length].name}`);
   L.push(`Vote: ${location.origin}${location.pathname}`);
   return L.join("\n");
@@ -541,6 +559,7 @@ const IDEAS=["🎉 Fun format","⏰ Timing","🏟️ Courts","☕ Hangout","🛒
 
 function renderStatic(gd){
   const di=dayIndex(gd), wk=weekIdx(gd);
+  if(window.PBWeather) PBWeather.render(gd);
   $("tip").textContent="💡 "+TIPS[di%TIPS.length];
   const v=VIDEOS[((wk%VIDEOS.length)+VIDEOS.length)%VIDEOS.length], v2=VIDEOS[(((wk+1)%VIDEOS.length)+VIDEOS.length)%VIDEOS.length];
   $("vids").innerHTML=[
@@ -577,7 +596,9 @@ addEventListener("scroll",()=>{ let cur=secs[0].id; for(const s of secs){ if(s.g
 
 $("copy").onclick=async()=>{ try{ await navigator.clipboard.writeText($("wa").textContent); $("copy").textContent="Copied ✓"; setTimeout(()=>$("copy").textContent="Copy",1500);}catch(e){} };
 
+window.onWeather=()=>render();
 render(); upd(); load();
+setInterval(()=>{ if(window.PBWeather&&lastGd) PBWeather.render(lastGd); },30*60e3);
 setInterval(()=>{ if(!document.hidden) load(); },CFG.refreshMs);
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) load(); });
 setInterval(render,30000);

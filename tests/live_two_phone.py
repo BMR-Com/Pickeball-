@@ -14,6 +14,7 @@ with sync_playwright() as p:
         pg.goto(URL); pg.wait_for_timeout(4000); print("title:", pg.title(), "| pick buttons:", pg.locator("#pick button").count(), "| gameday:", pg.locator("#gameday").inner_text()); return pg
     A, B = phone(), phone()
     A.locator("#pick button", has_text=NAME).first.click(); A.wait_for_timeout(500)
+    A.wait_for_timeout(3000); print("weather:", A.locator("#weather").inner_text().replace("\n"," | ")[:300])
     print("B before:", status(B)); print("A updated:", A.locator("#updated").inner_text())
     target = "Out" if "In" in status(B) else "In"
     A.locator(".me .b-no" if target == "Out" else ".me .b-yes").click()
