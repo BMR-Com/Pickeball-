@@ -110,6 +110,10 @@
   .ctl button{background:#d4f25c;color:#0f5132;padding:6px 12px;border-radius:10px;font-weight:900;min-width:44px}
   .ctl input{flex:1;accent-color:#d4f25c}
   .figv canvas{border-radius:10px;cursor:pointer}
+  .shop{display:flex;gap:10px;padding:10px;background:#f6f8f3;border-radius:14px;margin-top:8px}
+  .shop .e{font-size:22px}
+  .links{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .links a{font-size:12px;font-weight:700;text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 9px;color:var(--g1)}
   footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}
   section{scroll-margin-top:58px}
 </style>
@@ -124,7 +128,7 @@
   <nav><div class="tabs" id="tabs">
     <a href="#vote" class="on">🗳️ Vote</a><a href="#wx-s">🌤️ Weather</a><a href="#plan">📋 Plan</a><a href="#rules">📏 Rules</a>
     <a href="#playbook-s">🎬 Doubles playbook</a><a href="#better">🎯 Tips</a><a href="#fun">🎉 Fun formats</a><a href="#prep">🧘 Warm-up</a><a href="#post">🛁 Post-game</a>
-    <a href="#hangout">☕ After game</a><a href="#ideas">💡 Ideas</a>
+    <a href="#gear">🛍️ Gear</a><a href="#hangout">☕ After game</a><a href="#ideas">💡 Ideas</a>
   </div></nav>
 
   <!-- VOTE -->
@@ -285,6 +289,47 @@
       <h2>🎯 Drills to stay on after</h2>
       <div class="small muted">Got the court a few extra minutes, or early before the game? Pick one.</div>
       <div id="drills"></div>
+    </div>
+  </section>
+
+  <!-- GEAR -->
+  <section id="gear">
+    <div class="card">
+      <h2>🛍️ Gear & deals</h2>
+      <div class="small muted">Picks checked Dec 2026 — prices move, so confirm before buying. Deals rotate weekly at Costco.</div>
+
+      <h3>📍 Shops near Windsong Ranch</h3>
+      <div class="shop"><span class="e">🏬</span><div><b>Costco</b> — pickleball bundles (2 paddles + balls + bag) show up seasonally; stock differs by warehouse, so check the app before driving.<div class="links"><a href="https://www.costco.com/selkirk-slk-prime-max-pickleball-bundle.product.1899661.html" target="_blank" rel="noopener">Selkirk Prime Max bundle</a><a href="https://www.costco.com/p/-/2114423" target="_blank" rel="noopener">Selkirk Boomstik + case</a><a href="https://www.costco.com/selkirk-slk-fury-pickleball-paddle-and-case.product.4000308362.html" target="_blank" rel="noopener">Selkirk SLK Fury + case</a><a href="https://www.costco.com/wilson-pickleball-kit.product.100718484.html" target="_blank" rel="noopener">Wilson starter kit</a></div></div></div>
+      <div class="shop"><span class="e">🏟️</span><div><b>Academy Sports + Outdoors</b> · 1725 US Hwy 380, Frisco — closest big-box; paddles, balls, court shoes.<div class="links"><a href="https://maps.google.com/?q=Academy+Sports+1725+US+Hwy+380+Frisco+TX" target="_blank" rel="noopener">Directions</a></div></div></div>
+      <div class="shop"><span class="e">👟</span><div><b>Dick's Sporting Goods</b> · 2611 Preston Rd, Frisco — wider paddle wall, try-before-you-buy demos.<div class="links"><a href="https://maps.google.com/?q=Dicks+Sporting+Goods+2611+Preston+Rd+Frisco+TX" target="_blank" rel="noopener">Directions</a></div></div></div>
+      <div class="shop"><span class="e">🌐</span><div><b>Online</b> — Pickleball Warehouse holiday shoe & apparel sales; Pickleball Central for paddle/shoe guides.<div class="links"><a href="https://www.tennis-warehouse.com/pickleball/" target="_blank" rel="noopener">Pickleball Warehouse</a><a href="https://pickleballcentral.com/blog/best-pickleball-paddles/" target="_blank" rel="noopener">Paddle guide</a><a href="https://pickleballcentral.com/blog/best-pickleball-shoes/" target="_blank" rel="noopener">Shoe guide</a></div></div></div>
+
+      <h3>🏓 Paddles</h3>
+      <div class="grid2">
+        <div class="tile"><div class="e">🌱</div><b>Starter: Onix Z5 Graphite</b><span class="small muted">The classic first "real" paddle. ~$90.</span></div>
+        <div class="tile"><div class="e">💸</div><b>Value: Vatic Pro Saga</b><span class="small muted">Highly rated control paddle around $100.</span></div>
+        <div class="tile"><div class="e">🧽</div><b>Soft feel: Six Zero Coral 16mm</b><span class="small muted">Foam-core trend done right — plush & stable. ~$200.</span></div>
+        <div class="tile"><div class="e">🔥</div><b>Upgrade: Bread & Butter Loco 2</b><span class="small muted">Intermediate+ attacker that keeps the ball in. ~$220.</span></div>
+      </div>
+      <div class="small muted" style="margin-top:6px">Tip: try a friend's paddle for a game before buying — weight and grip size matter more than brand.</div>
+
+      <h3>👟 Shoes (court shoes, not runners)</h3>
+      <div class="grid2">
+        <div class="tile"><div class="e">⭐</div><b>K-Swiss Express Light</b><span class="small muted">Best all-rounder; 2E wide version available. ~$115.</span></div>
+        <div class="tile"><div class="e">☁️</div><b>Skechers Viper Court Pro 2.0</b><span class="small muted">Most cushioning, Goodyear grip. ~$115.</span></div>
+        <div class="tile"><div class="e">🦶</div><b>Franklin ACV Pro</b><span class="small muted">Best traction for quick moves.</span></div>
+        <div class="tile"><div class="e">💲</div><b>ASICS Gel-Renma</b><span class="small muted">Budget-friendly, solid support.</span></div>
+      </div>
+
+      <h3>🟡 Balls</h3>
+      <div class="grid2">
+        <div class="tile"><div class="e">🌳</div><b>Outdoor (40 holes)</b><span class="small muted">Franklin X-40 (tournament staple), Selkirk Pro S1, JOOLA Primo.</span></div>
+        <div class="tile"><div class="e">🥶</div><b>Winter heads-up</b><span class="small muted">Onix Dura Fast 40 is great but gets brittle in the cold — bring spares on chilly nights.</span></div>
+      </div>
+
+      <h3>🤝 Group buy</h3>
+      <div class="small muted">Balls are cheaper in 6–12 packs. Start a pool:</div>
+      <div class="btns" style="margin-top:6px"><a id="poolShare" target="_blank" rel="noopener"><button class="b-lime">🟡 Start a ball pool on WhatsApp</button></a></div>
     </div>
   </section>
 
@@ -594,6 +639,8 @@ function upd(){
   $("hangShare").href="https://wa.me/?text="+encodeURIComponent(h);
   const i=`💡 Pickleball idea from ${who}${itype?` [${itype}]`:""}: ${$("idea").value.trim()||"…"}`;
   $("ideaShare").href="https://wa.me/?text="+encodeURIComponent(i);
+  const pool=`🟡 Ball pool: ${who} is ordering outdoor balls (6–12 pack) — who's in? Reply with how many.`;
+  if($("poolShare")) $("poolShare").href="https://wa.me/?text="+encodeURIComponent(pool);
 }
 choiceRow($("hang"),HANG,o=>hang=o); choiceRow($("hangTime"),HTIME,o=>htime=o); choiceRow($("ideaType"),IDEAS,o=>itype=o);
 $("idea").addEventListener("input",upd);
