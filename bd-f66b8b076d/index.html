@@ -92,9 +92,14 @@ const CFG={
   roster:["Malli","Ravi","Raghu","Raj","Raghav","AV","Gokul","Puneet","Parimal","Sachin","Md"],
   slots:[{k:"3:00",label:"3:00 PM",form:"3:00 PM",min:15*60},{k:"3:30",label:"3:30 PM",form:"3:30 PM",min:15*60+30},{k:"4:00",label:"4:00 PM",form:"4:00 PM",min:16*60}],
   OUT:"Out",
-  // ---- Google Form (fill in once the badminton Form exists) ----
-  formAction:"", entry:{name:"", time:""}, extra:{fvv:"1",pageHistory:"0"},
-  sheetId:"14fROmhfSI98JNsNfRI9loPPPovBoHVI1umYJsuOH_Lg", responsesSheet:"Form Responses 1",
+  // ---- Backend: shares the existing Google Form/Sheet, votes stored in coded form ----
+  // name  → slot i of the form's name list (badminton roster index i)
+  // time  → combination of the form's 2nd/3rd answers that the other poll never uses
+  formAction:"https://docs.google.com/forms/d/e/1FAIpQLSc1bKNpPpMOj_-BuegPi8roZtYkzeQ1mKqECW67-KBP95np5A/formResponse",
+  entry:{name:"entry.1148040249", a:"entry.65543581", b:"entry.1881192809"}, extra:{fvv:"1",pageHistory:"0",fbzx:"6989872549407912536"},
+  slotNames:["Raj","Ravi","Sundeep","Gopi","Malli","Tarun","Srini","Prashant","Abhi","Altaf","Sai","Bhuvan"],
+  A_YES:"Yes — I am in", A_MAYBE:"Maybe", A_OUT:"Out — cannot play", B_CAN:"Yes — I can book", B_NO:"No", B_BOOKED:"Already booked a court",
+  sheetId:"1xfva8dh5D28OL8IP_Uu-yRty5ZulRHMjQ4Q8utnqL04", responsesSheet:"Form Responses 1",
   tz:"America/Chicago", openHM:[13,0], closeHM:[15,0], endHM:[18,0], minPlayers:4, maxPlayers:8, perCourt:4, refreshMs:10000
 };
 const Q=new URLSearchParams(location.search), TEST=Q.has("test");
@@ -113,7 +118,7 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",
 
 let rows=[],pending=null,lastOk=null,lastErr=null,me=null,practiced=false,practiceVote=null,practiceSession=false;
 try{me=localStorage.getItem("bd_me");practiced=!!localStorage.getItem("bd_practiced");}catch(e){}
-const SETUP=!CFG.formAction;
+const SETUP=false;
 
 /* read: public Sheet via JSONP */
 let cbN=0;
@@ -126,17 +131,21 @@ function load(){
   s.src=`https://docs.google.com/spreadsheets/d/${CFG.sheetId}/gviz/tq?tqx=out:json;responseHandler:${cb}&headers=1&sheet=${encodeURIComponent(CFG.responsesSheet)}&_=${Date.now()}`;
   document.head.appendChild(s);
 }
+const CODE={"3:00":["A_MAYBE","B_CAN"],"3:30":["A_MAYBE","B_NO"],"4:00":["A_MAYBE","B_BOOKED"],"out":["A_OUT","B_CAN"]};
+function decode(a,b){ a=String(a||"").trim(); b=String(b||"").trim();
+  for(const [k,[x,y]] of Object.entries(CODE)) if(a===CFG[x]&&b===CFG[y]) return k; return null; }
 function parse(tb){
   const lab=tb.cols.map(c=>String(c.label||""));
   let tC=lab.findIndex(l=>/timestamp/i.test(l)); if(tC<0)tC=0;
   let nC=lab.findIndex(l=>/name/i.test(l)); if(nC<0)nC=1;
-  let vC=lab.findIndex((l,i)=>i!==nC&&i!==tC&&/time|arriv|when|com|play/i.test(l)); if(vC<0)vC=2;
+  let aC=lab.findIndex(l=>/playing/i.test(l)); if(aC<0)aC=2;
+  let bC=lab.findIndex(l=>/book/i.test(l)); if(bC<0)bC=3;
   const out=[];
-  for(const r of tb.rows){const c=r.c||[],tv=c[tC]&&c[tC].v,nv=c[nC]&&c[nC].v,vv=c[vC]&&c[vC].v;if(!tv||!nv||!vv)continue;
+  for(const r of tb.rows){const c=r.c||[],tv=c[tC]&&c[tC].v,nv=c[nC]&&c[nC].v;if(!tv||!nv)continue;
+    const choice=decode(c[aC]&&c[aC].v,c[bC]&&c[bC].v); if(!choice) continue;      // not a badminton row
     const m=/Date\((\d+),(\d+),(\d+)(?:,(\d+),(\d+),(\d+))?/.exec(tv);if(!m)continue;
-    const name=CFG.roster.find(n=>n.toLowerCase()===String(nv).trim().toLowerCase());if(!name)continue;
-    const v=String(vv).trim().toLowerCase(); const slot=CFG.slots.find(s=>v.startsWith(s.k)||v.startsWith(s.form.toLowerCase()));
-    out.push({t:wall(+m[1],+m[2]+1,+m[3],+(m[4]||0),+(m[5]||0),+(m[6]||0)),name,choice:slot?slot.k:"out"});}
+    const i=CFG.slotNames.findIndex(n=>n.toLowerCase()===String(nv).trim().toLowerCase()); const name=CFG.roster[i]; if(!name)continue;
+    out.push({t:wall(+m[1],+m[2]+1,+m[3],+(m[4]||0),+(m[5]||0),+(m[6]||0)),name,choice});}
   return out.sort((a,b)=>a.t-b.t);
 }
 /* write: Google Form (no login) */
@@ -145,7 +154,7 @@ async function submit(choice){
   if(SETUP){lastErr="Voting goes live once the badminton Google Form is connected.";render();return;}
   if(!window.__open){lastErr="Poll is closed — it's open weekdays 1–3 PM CT.";render();return;}
   pending={name:me,choice,t:nowCT(),local:Date.now()};render();
-  const body=new URLSearchParams();body.set(CFG.entry.name,me);body.set(CFG.entry.time,choice==="out"?CFG.OUT:CFG.slots.find(s=>s.k===choice).form);
+  const body=new URLSearchParams();body.set(CFG.entry.name,CFG.slotNames[CFG.roster.indexOf(me)]);const [ka,kb]=CODE[choice];body.set(CFG.entry.a,CFG[ka]);body.set(CFG.entry.b,CFG[kb]);
   for(const[k,v]of Object.entries(CFG.extra))body.set(k,v);
   try{await fetch(CFG.formAction,{method:"POST",mode:"no-cors",body});}catch(e){lastErr="Vote didn't send — tap again.";pending=null;}
   setTimeout(load,1500);setTimeout(load,5000);setTimeout(load,12000);render();

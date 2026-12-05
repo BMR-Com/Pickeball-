@@ -460,6 +460,7 @@ function parseTable(tb){
     const m=/Date\((\d+),(\d+),(\d+)(?:,(\d+),(\d+),(\d+))?/.exec(tv); if(!m) continue;
     const t=wall(+m[1],+m[2]+1,+m[3],+(m[4]||0),+(m[5]||0),+(m[6]||0));
     const name=CFG.roster.find(n=>n.toLowerCase()===String(nv).trim().toLowerCase()); if(!name) continue;
+    if(/^maybe/i.test(String(pv).trim())||/^yes/i.test(String(bv||"").trim())) continue;   // rows used by the other poll
     out.push({t,name,yes:/^yes/i.test(String(pv).trim()),booked:/already booked/i.test(String(bv||""))});
   }
   return out.sort((a,b)=>a.t-b.t);
