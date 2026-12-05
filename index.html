@@ -192,7 +192,7 @@
     <div class="card">
       <h2>📏 Our group rules</h2>
       <div class="grid2">
-        <div class="tile"><div class="e">🗳️</div><b>Vote by 6:12 PM CT</b><span class="small muted">Tap Yes/No against your name. Change anytime — after 6:12 it shows as a late change.</span></div>
+        <div class="tile"><div class="e">🗳️</div><b>Poll open 3–7 PM CT</b><span class="small muted">Weekdays only. Tap Yes/No against your name; change anytime while it's open. Plan is final at 7 PM.</span></div>
         <div class="tile"><div class="e">🎱</div><b>8 max · 4 per court</b><span class="small muted">First 8 "Yes" play. 9th onward = waitlist, in the order you said yes.</span></div>
         <div class="tile"><div class="e">📅</div><b>Weekly bookers</b><span class="small muted">Pair of the week books. 1 court = first booker only. Booker out → next in roster covers.</span></div>
         <div class="tile"><div class="e">⏱️</div><b>Two 30-min slots</b><span class="small muted">Each booker books 8:00–8:30 + 8:30–9:00 on one of courts 6–9. Max 3 slots per household.</span></div>
@@ -380,7 +380,7 @@
     </div>
   </section>
 
-  <footer>Made with 🥒 for the Windsong crew · Votes count for the next game night (Mon–Fri, until 9 PM CT)</footer>
+  <footer>Made with 🥒 for the Windsong crew · Poll opens weekdays 3–7 PM CT for that night’s 8–9 PM game</footer>
 </main>
 
 <script src="weather.js?v=1"></script>
@@ -397,7 +397,7 @@ const CFG = {
   responsesSheet: "Form Responses 1",
   liveFrom: [2026,12,6],
   tz: "America/Chicago",
-  maxPlayers: 8, perCourt: 4, lockHM: [18,12], endHM:[21,0],
+  maxPlayers: 8, perCourt: 4, openHM: [15,0], lockHM: [19,0], endHM:[21,0],
   refreshMs: 10000
 };
 const Q = new URLSearchParams(location.search);
@@ -466,6 +466,7 @@ function parseTable(tb){
 /* ---------- write (Google Form, no login) ---------- */
 async function submit(yes, booked){
   if(!me) return;
+  if(!window.__pollOpen && !booked){ lastErr="Poll is closed — it's open weekdays 3–7 PM CT."; render(); return; }
   pending={name:me,yes,booked:!!booked,t:nowCT(),local:Date.now()};
   render();
   const body=new URLSearchParams();
@@ -482,7 +483,8 @@ async function submit(yes, booked){
 /* ---------- tally ---------- */
 function tally(gd, upTo){
   const from=TEST?null:wall(...CFG.liveFrom);
-  const list=rows.filter(r=>sameDay(gameDayFor(r.t),gd)&&(!from||r.t>=from)&&(!upTo||r.t<=upTo));
+  const winA=at(gd,CFG.openHM), winB=at(gd,CFG.lockHM);
+  const list=rows.filter(r=>sameDay(gameDayFor(r.t),gd)&&(!from||r.t>=from)&&(TEST||(r.t>=winA&&r.t<=winB))&&(!upTo||r.t<=upTo));
   if(!upTo&&pending){
     const mine=list.filter(r=>r.name===pending.name), last=mine[mine.length-1];
     const seen=last&&last.yes===pending.yes&&last.booked===pending.booked&&last.t>=new Date(pending.t.getTime()-600000);
@@ -521,6 +523,8 @@ function avatar(n){ const i=CFG.roster.indexOf(n); return `<div class="av" style
 let lastGd=null;
 function render(){
   const now=nowCT(), gd=gameDayFor(now), lockT=at(gd,CFG.lockHM), locked=now>=lockT;
+  const openT=at(gd,CFG.openHM), pollOpen=TEST||(now>=openT&&now<lockT), pollBefore=!TEST&&now<openT;
+  window.__pollOpen=pollOpen;
   const wd=gd.getUTCDay(), league=(wd===3||wd===4);
   $("gameday").textContent=`${sameDay(gd,dayOnly(now))?"Tonight":"Next game"} · ${DOWL[wd]} ${MON[gd.getUTCMonth()]} ${gd.getUTCDate()} · 8–9 PM${TEST?" · TEST":""}`;
 
@@ -540,6 +544,8 @@ function render(){
   if(live.ins.length>=8) banner=`<div class="banner ok">🎉 Full house — 2 courts!${live.wait.length?` ${live.wait.length} on waitlist.`:""}</div>`;
   else if(live.ins.length>=4) banner=`<div class="banner warn">🏓 1 court on · ${8-live.ins.length} more for 2 courts</div>`;
   else banner=`<div class="banner warn">🙋 Need ${4-live.ins.length} more for a court</div>`;
+  if(!pollOpen) banner=(pollBefore?`<div class="banner warn">⏰ Poll opens at 3 PM CT on ${DOWL[gd.getUTCDay()]} — you'll be able to vote then.</div>`:`<div class="banner ok">🔒 Poll closed at 7 PM CT — see the final plan below.</div>`)+banner;
+  else banner=`<div class="banner ok">🟢 Poll open now · closes 7 PM CT</div>`+banner;
   if(lastErr) banner+=`<div class="banner bad">${esc(lastErr)}</div>`;
   $("status").innerHTML=banner;
 
@@ -554,8 +560,8 @@ function render(){
     row.innerHTML=`${avatar(n)}<div class="name">${esc(n)}${n===me?' <span class="small muted">(you)</span>':""}<div>${tag}</div></div>`;
     if(n===me){
       const bx=document.createElement("div"); bx.className="btns";
-      const y=document.createElement("button"); y.className="b-yes"; y.textContent="Yes"; y.disabled=!!(s&&s.yes); y.onclick=()=>submit(true,s&&s.booked);
-      const o=document.createElement("button"); o.className="b-no"; o.textContent="No"; o.disabled=!!(s&&!s.yes); o.onclick=()=>submit(false,false);
+      const y=document.createElement("button"); y.className="b-yes"; y.textContent="Yes"; y.disabled=!pollOpen||!!(s&&s.yes); y.onclick=()=>submit(true,s&&s.booked);
+      const o=document.createElement("button"); o.className="b-no"; o.textContent="No"; o.disabled=!pollOpen||!!(s&&!s.yes); o.onclick=()=>submit(false,false);
       bx.append(y,o); row.appendChild(bx);
     }
     L.appendChild(row);
@@ -563,7 +569,7 @@ function render(){
   $("updated").textContent=lastOk?`🟢 Live · updated ${lastOk.toLocaleTimeString([],{hour:"numeric",minute:"2-digit",second:"2-digit"})} · refreshes every 10 s`:"Connecting…";
 
   // plan
-  $("planTitle").textContent=locked?"📋 Final plan · locked 6:12 PM CT":"📋 Plan so far · locks 6:12 PM CT";
+  $("planTitle").textContent=locked?"📋 Final plan · poll closed 7 PM CT":pollBefore?"📋 Plan · poll opens 3 PM CT":"📋 Plan so far · final at 7 PM CT";
   const slots="8:00–8:30 + 8:30–9:00", P=[];
   if(T.courts===0) P.push(`<div class="ln"><span class="ic">⏳</span><div><b>No game yet</b> — need ${CFG.perCourt-T.playing.length} more for a court.</div></div>`);
   else T.bookers.forEach((b,i)=>{ const bk=b&&T.st[b]&&T.st[b].booked;
@@ -573,7 +579,7 @@ function render(){
   P.push(`<div class="ln"><span class="ic">📅</span><div>This week's bookers: <b>${esc(T.pair[0])}</b> (court 1) + <b>${esc(T.pair[1])}</b> (court 2)</div></div>`);
   P.push(`<div class="ln"><span class="ic">${league?"⚠️":"🛟"}</span><div class="small">${league?"League night: courts 1–5 taken 6:30–10 PM. Reserve 6–9 only — no open-play fallback.":"Fallback: courts 1–5 are open play if booking fails."}</div></div>`);
   if(locked){ const late=CFG.roster.filter(n=>{const a=T.st[n],b=live.st[n];return (a?a.yes:null)!==(b?b.yes:null);});
-    if(late.length) P.push(`<div class="banner warn">Changed after 6:12: ${late.map(n=>`${esc(n)} → ${live.st[n]?(live.st[n].yes?"In":"Out"):"—"}`).join(", ")}</div>`); }
+    if(late.length) P.push(`<div class="banner warn">Changed after 7 PM: ${late.map(n=>`${esc(n)} → ${live.st[n]?(live.st[n].yes?"In":"Out"):"—"}`).join(", ")}</div>`); }
   $("planBody").innerHTML=P.join("");
   const myS=me&&live.st[me];
   if(me&&live.bookers.includes(me)&&myS&&myS.yes) $("bookBtn").innerHTML=myS.booked?`<div class="banner ok">✅ You marked your court as booked.</div>`:`<button class="b-lime" id="markBooked">📅 I've booked my court</button>`;
@@ -585,7 +591,7 @@ function render(){
   if(!lastGd||!sameDay(lastGd,gd)){ lastGd=gd; renderStatic(gd); }
 }
 function waMsg(gd,T,league,locked){
-  const L=[`🏓 Pickleball ${fmtDay(gd)}, 8–9 PM · The Court House`, locked?"Final tally (6:12 PM CT)":"Tally so far (final at 6:12 PM CT)",
+  const L=[`🏓 Pickleball ${fmtDay(gd)}, 8–9 PM · The Court House`, locked?"Final tally (poll closed 7 PM CT)":"Tally so far (poll open 3–7 PM CT)",
     `✅ In (${T.playing.length}): ${T.playing.join(", ")||"—"}`];
   if(T.wait.length) L.push(`⏳ Waitlist: ${T.wait.map((n,i)=>`${i+1}. ${n}`).join(", ")}`);
   L.push(`❌ Out (${T.outs.length}): ${T.outs.join(", ")||"—"}`, `❔ No reply (${T.na.length}): ${T.na.join(", ")||"—"}`);
