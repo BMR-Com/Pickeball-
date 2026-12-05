@@ -555,33 +555,39 @@ function rallyBanner(host){
 /* ===================== MOUNT ===================== */
 function tipsList(t){ return `<ul class="tl">${t.map(x=>`<li>${x}</li>`).join("")}</ul>`; }
 function mount(){
+  const style=window.PB_STYLE||"real";
   const rb=document.getElementById("rally"); if(rb) rallyBanner(rb);
+  if(style==="simple") return;                       // playbook-simple.js handles everything
   const dp=document.getElementById("playbook"), dr=document.getElementById("drills"), wu=document.getElementById("warmup"), st=document.getElementById("stretches");
-  if(dp){
-    dp.innerHTML=`<div class="choices hs" id="pbNav">${DOUBLES.map((s,i)=>`<button data-i="${i}" class="${i===0?"on":""}">${s.title.split(" · ")[1]}</button>`).join("")}</div>
-      <div id="pbView"></div>
-      <div class="btns" style="margin-top:8px;justify-content:space-between"><button class="b-ghost" id="pbPrev">‹ Prev</button><span class="small muted" id="pbPos"></span><button class="b-lime" id="pbNext">Next ›</button></div>`;
+  const withReal=(fn)=>{ if(window.PBReal) fn(window.PBReal); else window.addEventListener("pbreal-ready",()=>fn(window.PBReal),{once:true}); };
+  function chooser(host,list,label){
+    host.innerHTML=`<div class="choices hs">${list.map((s,i)=>`<button data-i="${i}" class="${i===0?"on":""}">${label(s)}</button>`).join("")}</div>
+      <div class="view"></div>
+      <div class="btns" style="margin-top:8px;justify-content:space-between"><button class="b-ghost prev">‹ Prev</button><span class="small muted pos"></span><button class="b-lime next">Next ›</button></div>`;
     let cur=0, curV=null;
-    const show=(i)=>{ cur=(i+DOUBLES.length)%DOUBLES.length; const s=DOUBLES[cur], view=document.getElementById("pbView");
-      if(curV) live.delete(curV);
+    const show=(i)=>{ cur=(i+list.length)%list.length; const s=list[cur], view=host.querySelector(".view");
+      if(curV){ if(curV.dispose) curV.dispose(); else live.delete(curV); curV=null; }
       view.innerHTML=`<div class="pb-h" style="margin-top:8px"><b>${s.title}</b></div><div class="stage"></div><div class="small muted" style="margin:6px 2px">${s.why||""}</div>${tipsList(s.tips)}`;
-      curV=courtPlayer(s,view.querySelector(".stage"),true);
-      document.querySelectorAll("#pbNav button").forEach(b=>b.classList.toggle("on",+b.dataset.i===cur));
-      document.getElementById("pbPos").textContent=`${cur+1} / ${DOUBLES.length}`;
-      const btn=document.querySelector(`#pbNav button[data-i="${cur}"]`); if(btn&&btn.scrollIntoView) btn.scrollIntoView({block:"nearest",inline:"center"}); };
-    dp.querySelectorAll("#pbNav button").forEach(b=>b.onclick=()=>show(+b.dataset.i));
-    document.getElementById("pbPrev").onclick=()=>show(cur-1);
-    document.getElementById("pbNext").onclick=()=>show(cur+1);
+      const stage=view.querySelector(".stage");
+      if(style==="real"){ const my=cur; withReal(R=>R.mountReal(stage,s).then(v=>{ if(my===cur) curV=v; else if(v) v.dispose(); })); }
+      else curV=courtPlayer(s,stage,true);
+      host.querySelectorAll(".choices button").forEach(b=>b.classList.toggle("on",+b.dataset.i===cur));
+      host.querySelector(".pos").textContent=`${cur+1} / ${list.length}`;
+      const btn=host.querySelector(`.choices button[data-i="${cur}"]`); if(btn&&btn.scrollIntoView&&host.dataset.ready) btn.scrollIntoView({block:"nearest",inline:"center"}); host.dataset.ready=1; };
+    host.querySelectorAll(".choices button").forEach(b=>b.onclick=()=>show(+b.dataset.i));
+    host.querySelector(".prev").onclick=()=>show(cur-1); host.querySelector(".next").onclick=()=>show(cur+1);
     show(0);
   }
+  if(dp) chooser(dp,DOUBLES,s=>s.title.split(" · ")[1]);
   const exGrid=(host,list,hold)=>{ host.innerHTML=`<div class="figs"></div>`; const g=host.firstChild;
     list.forEach(ex=>{ const c=document.createElement("div"); c.className="figc"; const s=document.createElement("div"); s.className="figv"; c.appendChild(s);
       c.insertAdjacentHTML("beforeend",`<b>${ex.name}</b><span class="chip">${hold?"Hold 30 s each side":ex.reps}</span><span class="small muted">${ex.tip}</span>`);
       g.appendChild(c); exPlayer(ex,s); }); };
   if(wu) exGrid(wu,EX_PRE,false);
   if(st) exGrid(st,EX_POST,true);
-  if(dr){ dr.innerHTML=""; DRILLS.forEach(d=>{ const box=document.createElement("div"); box.className="pb";
-    box.innerHTML=`<div class="pb-h"><b>${d.title}</b></div><div class="stage"></div>${tipsList(d.tips)}`; dr.appendChild(box); courtPlayer(d,box.querySelector(".stage"),false); }); }
+  if(dr){ if(style==="real") chooser(dr,DRILLS,s=>s.title.split(" · ")[0]);
+    else { dr.innerHTML=""; DRILLS.forEach(d=>{ const box=document.createElement("div"); box.className="pb";
+      box.innerHTML=`<div class="pb-h"><b>${d.title}</b></div><div class="stage"></div>${tipsList(d.tips)}`; dr.appendChild(box); courtPlayer(d,box.querySelector(".stage"),false); }); } }
 }
 window.PBAnim={drawScene,buildSim,EX_PRE,EX_POST};
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",mount); else mount();

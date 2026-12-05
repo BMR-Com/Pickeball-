@@ -7,6 +7,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: pip install playwright && python -m playwright install --with-deps chromium
       - run: python tests/live_two_phone.py
+      - run: python tests/live_3d.py
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: screenshots, path: "*.png" }
