@@ -10,8 +10,8 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     def phone():
         ctx = b.new_context(viewport={"width": 390, "height": 844})
-        pg = ctx.new_page(); pg.on("dialog", lambda d: d.accept())
-        pg.goto(URL); pg.wait_for_timeout(4000); return pg
+        pg = ctx.new_page(); pg.on("dialog", lambda d: d.accept()); pg.on("console", lambda m: print("console:", m.type, m.text)); pg.on("pageerror", lambda e: print("pageerror:", e))
+        pg.goto(URL); pg.wait_for_timeout(4000); print("title:", pg.title(), "| pick buttons:", pg.locator("#pick button").count(), "| gameday:", pg.locator("#gameday").inner_text()); return pg
     A, B = phone(), phone()
     A.locator("#pick button", has_text=NAME).first.click(); A.wait_for_timeout(500)
     print("B before:", status(B)); print("A updated:", A.locator("#updated").inner_text())
