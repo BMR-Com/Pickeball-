@@ -555,9 +555,9 @@ function rallyBanner(host){
 /* ===================== MOUNT ===================== */
 function tipsList(t){ return `<ul class="tl">${t.map(x=>`<li>${x}</li>`).join("")}</ul>`; }
 function mount(){
-  const style=window.PB_STYLE||"real";
+  const style=window.PB_STYLE||"video";
   const rb=document.getElementById("rally"); if(rb) rallyBanner(rb);
-  if(style==="simple") return;                       // playbook-simple.js handles everything
+  if(style==="simple"||style==="video") return;      // playbook-simple.js / videos.js handle these
   const dp=document.getElementById("playbook"), dr=document.getElementById("drills"), wu=document.getElementById("warmup"), st=document.getElementById("stretches");
   const withReal=(fn)=>{ if(window.PBReal) fn(window.PBReal); else window.addEventListener("pbreal-ready",()=>fn(window.PBReal),{once:true}); };
   function chooser(host,list,label){

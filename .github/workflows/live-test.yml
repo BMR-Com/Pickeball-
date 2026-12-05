@@ -8,6 +8,7 @@ jobs:
       - run: pip install playwright && python -m playwright install --with-deps chromium
       - run: python tests/live_two_phone.py
       - run: python tests/live_3d.py
+      - run: curl -sI https://bmr-com.github.io/Pickeball-/videos/doubles-1-getting-to-net.mp4 | head -5
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: screenshots, path: "*.png" }

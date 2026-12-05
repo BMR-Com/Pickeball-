@@ -123,11 +123,15 @@
   .pt td{padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top}
   .pt td.pr{font-weight:900;color:var(--g1);white-space:nowrap;font-size:15px}
   .pt a{font-weight:700;font-size:12px}
+  .vcard{background:#f6f8f3;border-radius:14px;overflow:hidden;margin-top:10px}
+  .vcard video{width:100%;display:block;aspect-ratio:16/9;background:#0f2433}
+  .vmeta{padding:10px 12px}
+  .vlist .vcard:first-child{margin-top:6px}
   footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}
   section{scroll-margin-top:58px}
 </style>
 <script>
-  window.PB_STYLE=(function(){ try{ return localStorage.getItem("pb_style")||"real"; }catch(e){ return "real"; } })();
+  window.PB_STYLE=(function(){ try{ return localStorage.getItem("pb_style")||"video"; }catch(e){ return "video"; } })();
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -239,8 +243,8 @@
   <section id="playbook-s">
     <div class="card">
       <h2>🎬 Doubles playbook</h2>
-      <div class="styles" data-style-switch><span class="small muted">Animation style:</span><button data-s="real">🎥 Real 3D</button><button data-s="cartoon">🎨 Cartoon</button><button data-s="simple">✏️ Simple</button></div>
-      <div class="small muted">Umpire's-chair view from the side of the net. <b style="color:#1f8a4c">Green rings</b> = your team (left), <b style="color:#2f6fd6">blue</b> = opponents (right). Tap to pause, drag to scrub, ½× / ¼× slow-mo, 🎥 switches camera.</div>
+      <div class="styles" data-style-switch><span class="small muted">Show as:</span><button data-s="video">🎬 Video</button><button data-s="real">🎥 3D</button><button data-s="cartoon">🎨 Cartoon</button><button data-s="simple">✏️ Simple</button></div>
+      <div class="small muted">Real game clips by default. Switch to 🎥 3D (umpire's-side view with slow-mo & scrub), 🎨 Cartoon or ✏️ Simple diagrams anytime.</div>
       <div id="playbook"></div>
     </div>
   </section>
@@ -284,7 +288,7 @@
   <section id="prep">
     <div class="card">
       <h2>🧘 Pre-game warm-up · 7:50 PM</h2>
-      <div class="styles" data-style-switch><span class="small muted">Animation style:</span><button data-s="real">🎥 Real 3D</button><button data-s="cartoon">🎨 Cartoon</button><button data-s="simple">✏️ Simple</button></div>
+      <div class="styles" data-style-switch><span class="small muted">Show as:</span><button data-s="video">🎬 Video</button><button data-s="real">🎥 3D</button><button data-s="cartoon">🎨 Cartoon</button><button data-s="simple">✏️ Simple</button></div>
       <div class="small muted">5 minutes, moving not holding. Follow along — tap any figure to pause it.</div>
       <div id="warmup"></div>
       <h3>🎒 Bring</h3>
@@ -682,6 +686,7 @@ setInterval(render,30000);
 </script>
 <script src="playbook.js?v=5"></script>
 <script src="playbook-simple.js?v=1"></script>
+<script src="videos.js?v=1"></script>
 <script>
   if(window.PB_STYLE==="real"){ const s=document.createElement("script"); s.type="module"; s.src="real3d.js?v=1"; document.body.appendChild(s); }
   document.querySelectorAll("[data-style-switch] button").forEach(b=>{ b.classList.toggle("on",b.dataset.s===window.PB_STYLE);

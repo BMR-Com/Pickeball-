@@ -297,5 +297,5 @@ function mount(){
     watch(); new MutationObserver(watch).observe(document.body,{childList:true,subtree:true});
   }
 }
-if((window.PB_STYLE||"real")==="simple"){ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",mount); else mount(); }
+if((window.PB_STYLE||"video")==="simple"){ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",mount); else mount(); }
 })();
