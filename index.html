@@ -417,8 +417,8 @@ const SHEET_SHIFT=2*3600e3;
 const CFG = {
   roster: ["Raj","Ravi","Sandeep","Gopi","Malli","Tharun","Srini","Prashant","Abhi","Altaf","Sai","Bhuvan"],
   rotation: [["Raj","Ravi"],["Sandeep","Gopi"],["Malli","Tharun"],["Srini","Prashant"],["Abhi","Altaf"],["Sai","Bhuvan"]],
-  // page spelling -> spelling in the Google Form's name dropdown
-  formNames: { Sandeep:"Sundeep", Tharun:"Tarun" },
+  // old spellings still in earlier Sheet rows / saved on phones -> current names
+  oldNames: { Sundeep:"Sandeep", Tarun:"Tharun" },
   rotationStart: [2026,12,7],
   formAction: "https://docs.google.com/forms/d/e/1FAIpQLSc1bKNpPpMOj_-BuegPi8roZtYkzeQ1mKqECW67-KBP95np5A/formResponse",
   entry: { name:"entry.1148040249", playing:"entry.65543581", canBook:"entry.1881192809", msg:"entry.1542167871" },
@@ -461,9 +461,9 @@ function weekIdx(gd){ return Math.floor((gd - wall(...CFG.rotationStart))/(7*864
 /* ---------- state ---------- */
 let rows=[], pending=null, lastOk=null, lastErr=null;
 let me=null; try{ me=localStorage.getItem("pb_me"); }catch(e){}
-const OLDNAME=Object.fromEntries(Object.entries(CFG.formNames).map(([a,b])=>[b.toLowerCase(),a]));
+const OLDNAME=Object.fromEntries(Object.entries(CFG.oldNames).map(([a,b])=>[a.toLowerCase(),b]));
 function canon(v){ v=String(v||"").trim().toLowerCase(); if(OLDNAME[v]) return OLDNAME[v]; return CFG.roster.find(n=>n.toLowerCase()===v)||null; }
-function formName(n){ return CFG.formNames[n]||n; }
+function formName(n){ return n; }
 if(me&&canon(me)&&canon(me)!==me){ me=canon(me); try{localStorage.setItem("pb_me",me)}catch(e){} }
 let msgs=[], myPosts=[];
 let practiced=false; try{ practiced=!!localStorage.getItem("pb_practiced"); }catch(e){}
