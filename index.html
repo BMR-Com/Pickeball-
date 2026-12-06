@@ -72,6 +72,17 @@
   .choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
   .choices button{background:#f4f6f1;border:2px solid transparent;padding:10px 12px}
   .choices button.on{border-color:var(--g2);background:var(--yes-bg)}
+  .chatlog{height:340px;overflow-y:auto;background:#f4f6f1;border-radius:12px;padding:10px;margin-top:8px;display:flex;flex-direction:column;gap:8px}
+  .msg{display:flex;gap:6px;align-items:flex-end;max-width:85%}
+  .msg.mine{align-self:flex-end;flex-direction:row-reverse}
+  .msg .bub{background:#fff;border-radius:14px 14px 14px 4px;padding:7px 10px;box-shadow:0 1px 2px rgba(0,0,0,.08);white-space:pre-wrap;word-break:break-word}
+  .msg.mine .bub{background:#dcf8c6;border-radius:14px 14px 4px 14px}
+  .msg.pend{opacity:.6} .msg .who{font-size:11px;font-weight:700;color:var(--g2)} .msg .who span{font-weight:400;color:var(--muted)}
+  .av{flex:none;width:26px;height:26px;border-radius:50%;color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center}
+  .chatbar{display:flex;gap:8px;margin-top:8px} .chatbar input{flex:1;min-width:0;border:1px solid var(--line);border-radius:22px;padding:10px 14px;font:inherit}
+  .idea{display:flex;gap:8px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+  .idea .like{flex:none;background:#f4f6f1;border:2px solid transparent;padding:6px 10px;border-radius:18px}
+  .idea .like.on{border-color:var(--g2);background:var(--yes-bg)}
   textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit}
   .vid{display:flex;gap:10px;align-items:center;padding:10px;border-radius:12px;background:#f6f8f3;margin-top:8px;text-decoration:none;color:var(--ink)}
   .vid .pl{width:44px;height:32px;border-radius:8px;background:#e33;display:grid;place-items:center;color:#fff;flex:none}
@@ -145,7 +156,7 @@
   <nav><div class="tabs" id="tabs">
     <a href="#vote" class="on">🗳️ Vote</a><a href="#wx-s">🌤️ Weather</a><a href="#plan">📋 Plan</a><a href="#rules">📏 Rules</a>
     <a href="#playbook-s">🎬 Doubles playbook</a><a href="#better">🎯 Tips</a><a href="#fun">🎉 Fun formats</a><a href="#prep">🧘 Warm-up</a><a href="#post">🛁 Post-game</a>
-    <a href="#gear">🛍️ Gear</a><a href="#hangout">☕ After game</a><a href="#ideas">💡 Ideas</a>
+    <a href="#gear">🛍️ Gear</a><a href="#hangout">☕ After game</a><a href="#chat">💬 Chat</a><a href="#ideas">💡 Ideas</a>
   </div></nav>
 
   <!-- VOTE -->
@@ -369,14 +380,30 @@
     </div>
   </section>
 
+  <!-- CHAT -->
+  <section id="chat">
+    <div class="card">
+      <h2>💬 Court chat</h2>
+      <div class="small muted" id="chatWho"></div>
+      <div id="chatLog" class="chatlog"></div>
+      <form id="chatForm" class="chatbar" onsubmit="return false">
+        <input id="chatIn" maxlength="600" placeholder="Message the group…" autocomplete="off">
+        <button id="chatSend" class="b-lime" type="submit">Send</button>
+      </form>
+      <div class="small muted" style="margin-top:6px">Anyone with this link can read the chat. Updates every 10 s.</div>
+    </div>
+  </section>
+
   <!-- IDEAS -->
   <section id="ideas">
     <div class="card">
-      <h2>💡 Suggestion box</h2>
-      <div class="small muted">New format? Better time? Snack duty? Drop it here and send it to the group.</div>
+      <h2>💡 Suggestion box <span class="small muted" id="ideaCount"></span></h2>
+      <div class="small muted">New format? Better time? Snack duty? Each suggestion is saved with your name — tap 👍 on the ones you like.</div>
       <div class="choices" id="ideaType"></div>
-      <textarea id="idea" placeholder="Type your idea…"></textarea>
-      <div class="btns" style="margin-top:8px"><a id="ideaShare" target="_blank" rel="noopener"><button class="b-lime">Send idea</button></a></div>
+      <textarea id="ideaIn" maxlength="600" placeholder="Type your suggestion…"></textarea>
+      <div class="btns" style="margin-top:8px"><button id="ideaSend" class="b-lime">💡 Post suggestion</button>
+        <a id="ideaShare" target="_blank" rel="noopener" class="small" style="align-self:center">or share on WhatsApp</a></div>
+      <div id="ideaList" style="margin-top:12px"></div>
     </div>
   </section>
 
@@ -388,12 +415,14 @@
 // The Google Sheet records timestamps in US Pacific time; shift to Central (+2 h, both zones change DST together)
 const SHEET_SHIFT=2*3600e3;
 const CFG = {
-  roster: ["Raj","Ravi","Sundeep","Gopi","Malli","Tarun","Srini","Prashant","Abhi","Altaf","Sai","Bhuvan"],
-  rotation: [["Raj","Ravi"],["Sundeep","Gopi"],["Malli","Tarun"],["Srini","Prashant"],["Abhi","Altaf"],["Sai","Bhuvan"]],
+  roster: ["Raj","Ravi","Sandeep","Gopi","Malli","Tharun","Srini","Prashant","Abhi","Altaf","Sai","Bhuvan"],
+  rotation: [["Raj","Ravi"],["Sandeep","Gopi"],["Malli","Tharun"],["Srini","Prashant"],["Abhi","Altaf"],["Sai","Bhuvan"]],
+  // page spelling -> spelling in the Google Form's name dropdown
+  formNames: { Sandeep:"Sundeep", Tharun:"Tarun" },
   rotationStart: [2026,12,7],
   formAction: "https://docs.google.com/forms/d/e/1FAIpQLSc1bKNpPpMOj_-BuegPi8roZtYkzeQ1mKqECW67-KBP95np5A/formResponse",
-  entry: { name:"entry.1148040249", playing:"entry.65543581", canBook:"entry.1881192809" },
-  extra: { fvv:"1", pageHistory:"0", fbzx:"6989872549407912536" },
+  entry: { name:"entry.1148040249", playing:"entry.65543581", canBook:"entry.1881192809", msg:"entry.1542167871" },
+  extra: { fvv:"1", pageHistory:"0", fbzx:"6564130928738180082" },
   YES:"Yes — I am in", NO:"Out — cannot play", BOOK_NO:"No", BOOKED:"Already booked a court",
   sheetId: "1xfva8dh5D28OL8IP_Uu-yRty5ZulRHMjQ4Q8utnqL04",
   responsesSheet: "Form Responses 1",
@@ -432,6 +461,11 @@ function weekIdx(gd){ return Math.floor((gd - wall(...CFG.rotationStart))/(7*864
 /* ---------- state ---------- */
 let rows=[], pending=null, lastOk=null, lastErr=null;
 let me=null; try{ me=localStorage.getItem("pb_me"); }catch(e){}
+const OLDNAME=Object.fromEntries(Object.entries(CFG.formNames).map(([a,b])=>[b.toLowerCase(),a]));
+function canon(v){ v=String(v||"").trim().toLowerCase(); if(OLDNAME[v]) return OLDNAME[v]; return CFG.roster.find(n=>n.toLowerCase()===v)||null; }
+function formName(n){ return CFG.formNames[n]||n; }
+if(me&&canon(me)&&canon(me)!==me){ me=canon(me); try{localStorage.setItem("pb_me",me)}catch(e){} }
+let msgs=[], myPosts=[];
 let practiced=false; try{ practiced=!!localStorage.getItem("pb_practiced"); }catch(e){}
 let practiceVote=null, practiceSession=false; // sample vote: stays on this phone, never sent
 
@@ -442,7 +476,7 @@ function load(){
   const timer=setTimeout(()=>{cleanup();lastErr="Live tally is slow to load — retrying.";render();},9000);
   function cleanup(){ clearTimeout(timer); delete window[cb]; s.remove(); }
   window[cb]=(resp)=>{ cleanup();
-    if(resp&&resp.status==="ok"){ rows=parseTable(resp.table); lastOk=new Date(); lastErr=null; }
+    if(resp&&resp.status==="ok"){ rows=parseTable(resp.table); msgs=parseMsgs(resp.table); lastOk=new Date(); lastErr=null; }
     else lastErr="Live tally error";
     render(); };
   s.onerror=()=>{ cleanup(); lastErr="Can't reach live tally — check connection."; render(); };
@@ -461,11 +495,77 @@ function parseTable(tb){
     if(!tv||!nv||!pv) continue;
     const m=/Date\((\d+),(\d+),(\d+)(?:,(\d+),(\d+),(\d+))?/.exec(tv); if(!m) continue;
     const t=new Date(wall(+m[1],+m[2]+1,+m[3],+(m[4]||0),+(m[5]||0),+(m[6]||0)).getTime()+SHEET_SHIFT);
-    const name=CFG.roster.find(n=>n.toLowerCase()===String(nv).trim().toLowerCase()); if(!name) continue;
+    const name=canon(nv); if(!name) continue;
     if(/^maybe/i.test(String(pv).trim())||/^yes/i.test(String(bv||"").trim())) continue;   // rows used by the other poll
     out.push({t,name,yes:/^yes/i.test(String(pv).trim()),booked:/already booked/i.test(String(bv||""))});
   }
   return out.sort((a,b)=>a.t-b.t);
+}
+
+function parseMsgs(tb){
+  const lab=tb.cols.map(c=>String(c.label||""));
+  let tCol=lab.findIndex(l=>/timestamp/i.test(l)); if(tCol<0) tCol=0;
+  const nCol=lab.findIndex(l=>/name/i.test(l)), mCol=lab.findIndex(l=>/message/i.test(l));
+  if(nCol<0||mCol<0) return [];
+  const out=[];
+  for(const r of tb.rows){
+    const c=r.c||[], tv=c[tCol]&&c[tCol].v, nv=c[nCol]&&c[nCol].v, mv=c[mCol]&&c[mCol].v;
+    if(!tv||!nv||!mv) continue;
+    const m=/Date\((\d+),(\d+),(\d+)(?:,(\d+),(\d+),(\d+))?/.exec(tv); if(!m) continue;
+    const name=canon(nv); if(!name) continue;
+    const k=/^\[(chat|idea(?::([^\]]*))?|like)\]\s*([\s\S]*)$/.exec(String(mv)); if(!k) continue;
+    const t=new Date(wall(+m[1],+m[2]+1,+m[3],+(m[4]||0),+(m[5]||0),+(m[6]||0)).getTime()+SHEET_SHIFT);
+    out.push({t,name,kind:k[1].split(":")[0],tag:k[2]||"",text:k[3].trim(),key:t.getTime()+"|"+name});
+  }
+  return out.sort((a,b)=>a.t-b.t);
+}
+
+/* ---------- chat + suggestions (same Form; "Maybe" rows never count as votes) ---------- */
+async function post(kind,text,tag){
+  if(!me||!text) return false;
+  text=text.slice(0,600);
+  const body=new URLSearchParams();
+  body.set(CFG.entry.name,formName(me)); body.set(CFG.entry.playing,"Maybe"); body.set(CFG.entry.canBook,CFG.BOOK_NO);
+  body.set(CFG.entry.msg,`[${kind}${tag?":"+tag:""}] ${text}`);
+  for(const [k,v] of Object.entries(CFG.extra)) body.set(k,v);
+  myPosts.push({kind,tag:tag||"",text,name:me,local:Date.now(),t:nowCT(),key:"pending"+Date.now()});
+  renderTalk();
+  try{ await fetch(CFG.formAction,{method:"POST",mode:"no-cors",body}); }
+  catch(e){ myPosts.pop(); renderTalk(); alert("Didn't send — check connection and try again."); return false; }
+  setTimeout(load,1500); setTimeout(load,5000); setTimeout(load,12000);
+  return true;
+}
+function fmtWhen(t){ const h=t.getUTCHours(),mi=t.getUTCMinutes(); const today=sameDay(dayOnly(t),dayOnly(nowCT()));
+  return `${today?"":DOW[t.getUTCDay()]+" "+MON[t.getUTCMonth()]+" "+t.getUTCDate()+", "}${(h%12)||12}:${String(mi).padStart(2,"0")} ${h<12?"AM":"PM"}`; }
+function allMsgs(){
+  myPosts=myPosts.filter(p=>Date.now()-p.local<90e3&&!msgs.some(m=>m.name===p.name&&m.kind===p.kind&&m.text===p.text&&m.t>=new Date(p.t-5*60e3)));
+  return msgs.concat(myPosts);
+}
+function avatar(n){ const i=CFG.roster.indexOf(n); return `<span class="av" style="background:${COLORS[(i<0?0:i)%COLORS.length]}">${esc(n[0])}</span>`; }
+let chatPinned=true;
+function renderTalk(){
+  const all=allMsgs();
+  // chat
+  const chat=all.filter(m=>m.kind==="chat").slice(-80), box=$("chatLog");
+  if(box){
+    const atBottom=box.scrollHeight-box.scrollTop-box.clientHeight<40;
+    box.innerHTML=chat.length?chat.map(m=>`<div class="msg${m.name===me?" mine":""}${m.local?" pend":""}">${m.name===me?"":avatar(m.name)}<div class="bub"><div class="who">${m.name===me?"You":esc(m.name)} · <span>${m.local?"sending…":fmtWhen(m.t)}</span></div>${esc(m.text)}</div></div>`).join("")
+      :`<div class="small muted" style="text-align:center;padding:20px">No messages yet — say hi 👋</div>`;
+    if(atBottom||chatPinned){ box.scrollTop=box.scrollHeight; chatPinned=false; }
+  }
+  $("chatWho").innerHTML=me?`Posting as <b>${esc(me)}</b>`:`<a href="#vote">Tap your name in the poll first</a> — that's who you'll post as.`;
+  $("chatIn").disabled=$("chatSend").disabled=!me; $("ideaIn").disabled=$("ideaSend").disabled=!me;
+  // suggestions with 👍
+  const likes={};
+  for(const m of all.filter(m=>m.kind==="like")){ (likes[m.text]=likes[m.text]||new Set()).add(m.name); }
+  const ideas=all.filter(m=>m.kind==="idea").map(m=>({...m,lk:likes[m.key]||new Set()}))
+    .sort((a,b)=>b.lk.size-a.lk.size||b.t-a.t);
+  $("ideaList").innerHTML=ideas.length?ideas.map(m=>{ const mine=m.lk.has(me);
+    return `<div class="idea">${avatar(m.name)}<div style="flex:1;min-width:0"><div class="small muted">${esc(m.name)} · ${m.local?"sending…":fmtWhen(m.t)}${m.tag?` · <span class="chip">${esc(m.tag)}</span>`:""}</div><div>${esc(m.text)}</div>${m.lk.size?`<div class="small muted">👍 ${[...m.lk].map(esc).join(", ")}</div>`:""}</div>
+      <button class="like${mine?" on":""}" ${(!me||m.local||mine||m.name===me)?"disabled":""} data-k="${esc(m.key)}">👍 ${m.lk.size||""}</button></div>`; }).join("")
+    :`<div class="small muted" style="padding:10px 0">No suggestions yet — be the first.</div>`;
+  $("ideaList").querySelectorAll("button.like").forEach(b=>b.onclick=()=>{ b.disabled=true; post("like",b.dataset.k); });
+  $("ideaCount").textContent=ideas.length?`${ideas.length} suggestion${ideas.length>1?"s":""}`:"";
 }
 
 /* ---------- write (Google Form, no login) ---------- */
@@ -475,7 +575,7 @@ async function submit(yes, booked){
   pending={name:me,yes,booked:!!booked,t:nowCT(),local:Date.now()};
   render();
   const body=new URLSearchParams();
-  body.set(CFG.entry.name,me);
+  body.set(CFG.entry.name,formName(me));
   body.set(CFG.entry.playing,yes?CFG.YES:CFG.NO);
   body.set(CFG.entry.canBook,booked?CFG.BOOKED:CFG.BOOK_NO);
   for(const [k,v] of Object.entries(CFG.extra)) body.set(k,v);
@@ -533,6 +633,7 @@ function esc(s){ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 function avatar(n){ const i=CFG.roster.indexOf(n); return `<div class="av" style="background:${COLORS[i%COLORS.length]}">${esc(n.slice(0,2))}</div>`; }
 let lastGd=null;
 function render(){
+  renderTalk();
   const now=nowCT(), gd=gameDayFor(now), lockT=at(gd,CFG.lockHM), locked=now>=lockT;
   const openT=at(gd,CFG.openHM), pollOpen=TEST||(now>=openT&&now<lockT), pollBefore=!TEST&&now<openT;
   window.__pollOpen=pollOpen;
@@ -683,13 +784,17 @@ function upd(){
   const gd=gameDayFor(nowCT()), who=me||"Someone";
   const h=`☕ After-game ${fmtDay(gd)}: ${who} is up for ${hang||"…"}${htime&&hang!=="🏠 Straight home"?` (${htime})`:""}. Who's joining?`;
   $("hangShare").href="https://wa.me/?text="+encodeURIComponent(h);
-  const i=`💡 Pickleball idea from ${who}${itype?` [${itype}]`:""}: ${$("idea").value.trim()||"…"}`;
+  const i=`💡 Pickleball idea from ${who}${itype?` [${itype}]`:""}: ${$("ideaIn").value.trim()||"…"}`;
   $("ideaShare").href="https://wa.me/?text="+encodeURIComponent(i);
   const pool=`🟡 Ball pool: ${who} is ordering outdoor balls (6–12 pack) — who's in? Reply with how many.`;
   if($("poolShare")) $("poolShare").href="https://wa.me/?text="+encodeURIComponent(pool);
 }
 choiceRow($("hang"),HANG,o=>hang=o); choiceRow($("hangTime"),HTIME,o=>htime=o); choiceRow($("ideaType"),IDEAS,o=>itype=o);
-$("idea").addEventListener("input",upd);
+$("ideaIn").addEventListener("input",upd);
+$("chatForm").addEventListener("submit",async()=>{ const v=$("chatIn").value.trim(); if(!v) return; $("chatIn").value=""; chatPinned=true; await post("chat",v); });
+$("ideaSend").onclick=async()=>{ const v=$("ideaIn").value.trim(); if(!v) return;
+  const tag=itype?itype.replace(/^\S+\s/,"").replace(/[\[\]:]/g,""):"";
+  if(await post("idea",v,tag)){ $("ideaIn").value=""; upd(); } };
 
 /* ---------- tabs highlight ---------- */
 const secs=[...document.querySelectorAll("section")];

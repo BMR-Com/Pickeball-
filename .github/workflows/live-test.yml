@@ -1,4 +1,4 @@
-name: Live two-phone test
+name: Live chat test
 on: workflow_dispatch
 jobs:
   test:
@@ -6,9 +6,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pip install playwright && python -m playwright install --with-deps chromium
-      - run: python tests/live_two_phone.py
-      - run: python tests/live_3d.py
-      - run: curl -sI https://bmr-com.github.io/Pickeball-/videos/doubles-1-getting-to-net.mp4 | head -5
+      - run: |
+          curl -sL "https://docs.google.com/forms/d/e/1FAIpQLSc1bKNpPpMOj_-BuegPi8roZtYkzeQ1mKqECW67-KBP95np5A/viewform" | grep -o 'Tarun\|Tharun\|Sundeep\|Sandeep' | sort | uniq -c
+      - run: python tests/live_chat.py
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: screenshots, path: "*.png" }
